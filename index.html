@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Backyard gazebo planner</title>
-<meta name="claude:search" content="A 3D backyard planner built to scale from a video. Move a 14 by 20 ft hardtop gazebo around a fenced concrete yard, compare five places to put it, add or remove artificial plants along the fence, and switch the furniture, curtains and string lights. A slider runs the sun from morning through midday to night. Similar to a landscape design app or a patio visualizer.">
+<meta name="claude:search" content="A 3D backyard planner built to scale from a video. Move a 14 by 20 ft hardtop gazebo around a fenced concrete yard, compare five places to put it, add or remove artificial plants and solar lights along the fence, and switch the furniture, curtains and string lights. A slider runs the sun from morning through midday to night. Similar to a landscape design app or a patio visualizer.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 14 16 5l14 9v2H2z' fill='%233b2c23'/%3E%3Cpath d='M5 16h3v12H5zm19 0h3v12h-3z' fill='%233b2c23'/%3E%3Cpath d='M11 21h10v2H11z' fill='%23d2470f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,ui-san
 h1,h2,h3,p,ul,fieldset,legend{margin:0;padding:0;border:0}
 h1{font-size:23px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
 h2{font-size:17px;line-height:1.25;font-weight:700}
+h3{font-size:16px;line-height:1.3;font-weight:600}
 small,.small{font-size:14px;line-height:1.45;color:var(--mute)}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
@@ -28,7 +29,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #app{height:100vh;height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) 384px;grid-template-areas:"stage panel" "time panel"}
 
 /* 3D stage */
-#stage{grid-area:stage;position:relative;overflow:hidden;background:#b9cde8;color:#241c17}
+#stage{grid-area:stage;position:relative;container-type:inline-size;overflow:hidden;background:#b9cde8;color:#241c17}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px;cursor:grab}
 #view.over{cursor:pointer}#view.move{cursor:move}#view.drop{cursor:crosshair}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-weight:600;background:#b9cde8;color:#241c17}
@@ -36,6 +37,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #views::-webkit-scrollbar{display:none}
 #views button{flex:none;min-height:40px;padding:0 13px;border-radius:9px;font-size:15px;font-weight:500;white-space:nowrap}
 #views button:hover{background:var(--soft)}#views span+span{display:none}
+@container(max-width:790px){#views span{display:none}#views span+span{display:inline}}
 #views button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
 #labels span{position:absolute;left:0;top:0;padding:2px 8px;border-radius:6px;background:#c8400b;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;will-change:transform}
 #pill{position:absolute;left:0;top:0;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--glass);color:var(--ink);box-shadow:0 6px 22px rgba(20,12,6,.28);white-space:nowrap}
@@ -74,12 +76,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--soft);font-size:15px;font-weight:600}
 .btn:hover{background:var(--line)}
+.btn[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
+.btn img{width:34px;height:34px;margin:0 -2px 0 -6px;border-radius:8px;background:light-dark(transparent,#d9d0c7)}
 .btn.link{background:none;padding:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px;font-weight:500}
 
 .seg{display:flex;background:var(--soft);border-radius:11px;padding:3px}
 .seg label{flex:1 0 auto;position:relative;display:grid;place-items:center;min-height:42px;padding:0 11px;border-radius:9px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
 .seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 .seg label:has(:checked){background:var(--brand);color:var(--onbrand);font-weight:600}
+.seg label:has(:disabled){opacity:.45;cursor:default}
 .seg label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:2px}
 
 #spots{display:grid;gap:2px;margin:0 -10px}
@@ -92,11 +97,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #spots svg{width:52px;height:36px;margin-top:3px;display:block}
 #spots b{display:block;font-weight:600;line-height:1.3}
 #spots i{font-style:normal;font-size:13px;font-weight:600;background:var(--hot);color:light-dark(#fff,#1d1714);border-radius:5px;padding:1px 6px;margin-left:6px;white-space:nowrap}
-#facts{display:grid;gap:12px;padding:14px 16px;border-radius:12px;background:var(--soft)}
-#facts div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px;line-height:1.35}
-#facts strong{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#facts u{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;text-decoration:none}
-#facts u::after{content:"";display:block;height:100%;width:var(--v);background:var(--brand);border-radius:3px}
+.facts{display:grid;gap:12px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+.facts div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px;line-height:1.35}
+.facts strong{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.facts u{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;text-decoration:none}
+.facts u::after{content:"";display:block;height:100%;width:var(--v);background:var(--brand);border-radius:3px}
 #notes{display:grid;gap:6px;list-style:none;font-size:15px;line-height:1.4}
 #notes li{padding-left:22px;position:relative}
 #notes li::before{content:"";position:absolute;left:2px;top:.42em;width:10px;height:10px;border-radius:50%;background:var(--hot)}
@@ -133,7 +138,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
  #sky{height:54px}#hour::-webkit-slider-thumb{height:54px}
 }
 @media(max-width:560px){
- #views button{padding:0 12px}#views span{display:none}#views span+span{display:inline}
+ #views{gap:1px}#views button{padding:0 8px}
  #time{grid-template-columns:auto minmax(0,1fr)}#seasons{grid-column:1/-1;grid-row:3}
  #play{width:44px;height:44px}#clock{font-size:22px}#marks{height:38px}#marks button{height:38px;font-size:14px;padding:0 2px}
  .seg label{min-height:38px}#pill b{display:none}#compass{width:48px;height:48px}
@@ -158,7 +163,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </defs></svg>
 <div id="app">
  <main id="stage">
-  <canvas id="view" tabindex="0" aria-label="3D model of the backyard. Drag or use the arrow keys to look around, scroll or pinch to zoom. Click a plant or the gazebo to select it, then use the arrow keys to move it, R to turn it and Delete to remove a plant."></canvas>
+  <canvas id="view" tabindex="0" aria-label="3D model of the backyard. Drag or use the arrow keys to look around, scroll or pinch to zoom. Click a plant, a solar light or the gazebo to select it, then use the arrow keys to move it, R to turn it and Delete to remove a plant or light."></canvas>
   <div id="labels" aria-hidden="true"></div>
   <div id="views" role="group" aria-label="Camera view"></div>
   <div id="pill" role="group" aria-label="Selected item" hidden></div>
@@ -191,7 +196,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
    </div>
    <div class="group">
     <h2 id="factname"></h2>
-    <div id="facts" aria-live="polite"></div>
+    <div id="facts" class="facts" aria-live="polite"></div>
     <ul id="notes"></ul>
     <label class="check"><span>Show distances on the ground</span><input type="checkbox" id="ruler"></label>
    </div>
@@ -220,6 +225,19 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <label class="check"><span>Hanging lamps</span><input type="checkbox" id="pend"></label>
     <label class="range"><span>Brightness</span><input type="range" id="level" min="0.15" max="1" step="0.01"></label>
     <div id="colors" role="radiogroup" aria-label="Light color"></div>
+   </div>
+   <div class="group">
+    <h2 id="solarhead">Solar lights around the fence</h2>
+    <label class="check"><span id="solarcount"></span><input type="checkbox" id="solar" aria-labelledby="solarhead solarcount"></label>
+    <div id="solarbox" class="group">
+     <fieldset class="seg" id="stand" aria-label="Where the solar lights stand"></fieldset>
+     <div class="row"><span>Space between them</span><fieldset class="seg" id="gaps" aria-label="Space between solar lights"></fieldset></div>
+     <div class="btns"><button class="btn" id="addlamp" type="button" data-t="solar"><img alt="">Add a light</button><button class="btn" id="undo2" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo</button></div>
+     <p class="small">They come on at dusk. Click one in the yard to move, copy or remove it.</p>
+     <h3 id="chargehead"></h3>
+     <div id="charge" class="facts"></div>
+     <p class="small" id="chargenote"></p>
+    </div>
    </div>
    <div class="group">
     <h2>Curtains</h2>
@@ -580,7 +598,8 @@ function buildGround() {
   const e = px * .9; edge(0, 0, c.width, e, 0, 0, 0, e, .42); edge(0, c.height - e * 1.3, c.width, e * 1.3, 0, c.height, 0, c.height - e * 1.3, .5);
   edge(0, 0, e * 1.3, c.height, 0, 0, e * 1.3, 0, .5); edge(c.width - e * 1.8, 0, e * 1.8, c.height, c.width, 0, c.width - e * 1.8, 0, .5);
   const map = asTexture(c, { repeat: false, aniso: 16 }), bump = asTexture(bc, { srgb: false, repeat: false });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.2, roughness: .9 }));
+  MAT.slab = new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.2, roughness: .9 });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, D).rotateX(-Math.PI / 2), MAT.slab);
   m.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); m.receiveShadow = true; g.add(m);
 
   /* open dirt box around the water main by the left gate */
@@ -1026,15 +1045,18 @@ function buildFurniture() {
 /* =====================================================================
    6. Artificial plants. Each kind is one geometry, drawn as instances.
       w runs along the fence, d is depth away from it, h is height (ft).
+      pot is its footprint on the ground and the height of the soil in it;
+      clear is how far the leaves start above the ground, where they do;
+      room marks planters with space for a light in front of the leaves.
    ===================================================================== */
 const PLANTS = {
-  hedge: { name: 'Boxwood hedge', w: 3.2, d: 1.15, h: 3.9 },
-  cypress: { name: 'Cypress', w: 1.7, d: 1.7, h: 6.4 },
-  bamboo: { name: 'Bamboo screen', w: 3, d: 1.1, h: 7.4 },
-  olive: { name: 'Olive tree', w: 2.5, d: 2.5, h: 6.3 },
-  palm: { name: 'Areca palm', w: 3.4, d: 3.4, h: 5.6 },
-  ball: { name: 'Double topiary', w: 1.7, d: 1.7, h: 4.4 },
-  bloom: { name: 'Bougainvillea', w: 2.6, d: 1.5, h: 3.2 },
+  hedge: { name: 'Boxwood hedge', w: 3.2, d: 1.15, h: 3.9, pot: [3.2, 1.12, .98], room: true },
+  cypress: { name: 'Cypress', w: 1.7, d: 1.7, h: 6.4, pot: [1.48, 1.48, .95] },
+  bamboo: { name: 'Bamboo screen', w: 3, d: 1.1, h: 7.4, pot: [3, 1.08, 1.01], room: true },
+  olive: { name: 'Olive tree', w: 2.5, d: 2.5, h: 6.3, pot: [1.74, 1.74, 1.08], clear: 3.9, room: true },
+  palm: { name: 'Areca palm', w: 3.4, d: 3.4, h: 5.6, pot: [1.62, 1.62, .99], clear: 2.6, room: true },
+  ball: { name: 'Double topiary', w: 1.7, d: 1.7, h: 4.4, pot: [1.44, 1.44, .99] },
+  bloom: { name: 'Bougainvillea', w: 2.6, d: 1.5, h: 3.2, pot: [2.5, 1.14, .91] },
 };
 const potRound = (f, r, h, hex) => f.solid(new THREE.LatheGeometry([[0, 0], [r * .72, 0], [r * .8, .04], [r, h * .86], [r * 1.06, h * .88], [r * 1.06, h], [r * .92, h], [r * .88, h * .9], [0, h * .88]].map(p => new THREE.Vector2(...p)), 22), hex, .05).solid(new THREE.CircleGeometry(r * .9, 18).rotateX(-Math.PI / 2).translate(0, h * .9, 0), 0x3a3029, .4);
 const potBox = (f, w, h, d, hex) => { f.solid(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), hex, .05).solid(new THREE.BoxGeometry(w + .08, .09, d + .08).translate(0, h, 0), hex, .05); return f.solid(new THREE.BoxGeometry(w - .12, .02, d - .12).translate(0, h + .05, 0), 0x3a3029, .4); };
@@ -1105,22 +1127,170 @@ class PlantField {
     this.shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }), 400); this.shade.frustumCulled = false; this.root.add(this.shade);
   }
   ensure(t, n) { if (this.mesh[t]) { this.root.remove(this.mesh[t]); this.mesh[t].dispose(); } const m = new THREE.InstancedMesh(this.geo[t], MAT.leaf, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; this.mesh[t] = m; this.cap[t] = n; this.root.add(m); }
-  sync(list) {
-    this.list = list; const n = {}, m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0), one = V3(1, 1, 1); for (const t in PLANTS) n[t] = 0;
-    for (const p of list) n[p.t]++; for (const t in n) { if (n[t] > this.cap[t]) this.ensure(t, n[t] + 24); n[t] = 0; }
-    list.forEach((p, i) => { const d = PLANTS[p.t]; q.setFromAxisAngle(up, p.r); const s = 1 + ((Math.sin(p.x * 12.9 + p.z * 78.2) * 43758.5) % 1) * .035; one.set(s, s, s); this.mesh[p.t].setMatrixAt(n[p.t]++, m.compose(V3(p.x, 0, p.z), q, one)); if (i < 400) this.shade.setMatrixAt(i, m.compose(V3(p.x, .02, p.z), q, V3(d.w * 1.5, 1, d.d * 1.7))); });
+  sync(list, lamps = true) {
+    this.list = list; this.lamps = lamps; const n = {}, m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = V3(0, 1, 0), one = V3(1, 1, 1); for (const t in PLANTS) n[t] = 0;
+    for (const p of list) if (PLANTS[p.t]) n[p.t]++; for (const t in n) { if (n[t] > this.cap[t]) this.ensure(t, n[t] + 24); n[t] = 0; }
+    list.forEach((p, i) => { const d = ITEMS[p.t]; q.setFromAxisAngle(up, p.r); const s = 1 + ((Math.sin(p.x * 12.9 + p.z * 78.2) * 43758.5) % 1) * .035; one.set(s, s, s); if (PLANTS[p.t]) this.mesh[p.t].setMatrixAt(n[p.t]++, m.compose(V3(p.x, 0, p.z), q, one)); const on = isLamp(p) && (!lamps || p.y) ? 0 : 1; if (i < 400) this.shade.setMatrixAt(i, m.compose(V3(p.x, .02, p.z), q, V3(d.w * 1.5 * on, 1, d.d * 1.7 * on))); });
     for (const t in n) { this.mesh[t].count = n[t]; this.mesh[t].instanceMatrix.needsUpdate = true; } this.shade.count = Math.min(400, list.length); this.shade.instanceMatrix.needsUpdate = true;
   }
-  /* pick against simple boxes: quick, and forgiving to tap */
-  pick(ray) {
+  /* pick against simple boxes: quick, and forgiving to tap. Lights are small, so their box grows with distance (slop is feet per foot) */
+  pick(ray, slop = 0) {
     let best = null, bd = 1e9; const inv = new THREE.Matrix4(), r = new THREE.Ray(), b = new THREE.Box3(), hit = V3();
-    this.list.forEach((p, i) => { const d = PLANTS[p.t]; inv.makeRotationY(p.r).setPosition(p.x, 0, p.z).invert(); r.copy(ray).applyMatrix4(inv); b.min.set(-d.w / 2, 0, -d.d / 2); b.max.set(d.w / 2, d.h, d.d / 2); if (r.intersectBox(b, hit)) { const D = hit.distanceTo(r.origin); if (D < bd) { bd = D; best = i; } } });
+    this.list.forEach((p, i) => { if (isLamp(p) && !this.lamps) return; const d = ITEMS[p.t], y = p.y || 0, g = isLamp(p) ? Math.max(.1, slop * Math.hypot(ray.origin.x - p.x, ray.origin.y, ray.origin.z - p.z) - d.w / 2) : 0; inv.makeRotationY(p.r).setPosition(p.x, 0, p.z).invert(); r.copy(ray).applyMatrix4(inv); b.min.set(-d.w / 2 - g, y, -d.d / 2 - g); b.max.set(d.w / 2 + g, y + d.h + g, d.d / 2 + g); if (r.intersectBox(b, hit)) { const D = hit.distanceTo(r.origin); if (D < bd) { bd = D; best = i; } } });
     return best === null ? null : { i: best, dist: bd };
   }
 }
 
 /* =====================================================================
-   7. Sun, sky and light
+   7. Solar lights: a six-sided smoked-glass lantern on a thin post, after
+      the photo. On a flat base here, because the slab takes no stakes.
+   ===================================================================== */
+const LAMP = { off: 2.1, bulb: 1.07, h: 1.36, max: 64 };      // feet off the fence, bulb height, overall height, most at once
+const ITEMS = { ...PLANTS, solar: { name: 'Solar light', w: .48, d: .48, h: LAMP.h } };
+const isLamp = p => p.t === 'solar';
+
+/* half-size of an item along x and z. A light only has to clear pots, since leaves can hang over it */
+const extent = (p, pot) => { const d = ITEMS[p.t], [w, l] = (pot && d.pot) || [d.w, d.d], c = Math.abs(Math.cos(p.r)), s = Math.abs(Math.sin(p.r)); return [(w * c + l * s) / 2, (w * s + l * c) / 2]; };
+const touching = (p, q) => { const lamp = isLamp(p) || isLamp(q), [a, b] = extent(p, lamp), [c, d] = extent(q, lamp), gap = lamp ? .04 : -.05; return Math.abs(p.x - q.x) < a + c + gap && Math.abs(p.z - q.z) < b + d + gap; };
+/* the plant whose pot is under a point, and the same point in that plant's own frame */
+const local = (p, q) => { const c = Math.cos(q.r), s = Math.sin(q.r), x = p.x - q.x, z = p.z - q.z; return [x * c - z * s, x * s + z * c]; };
+const potUnder = (p, items) => items.find(q => { if (isLamp(q)) return false; const [w, d] = PLANTS[q.t].pot, [u, v] = local(p, q); return Math.abs(u) < w / 2 && Math.abs(v) < d / 2; });
+/* stand a light in a pot, at the edge that faces the yard */
+function standIn(p, q) {
+  const [w, d] = PLANTS[q.t].pot, c = Math.cos(q.r), s = Math.sin(q.r); let [u, v] = local(p, q);
+  if (w > d + .1) { u = clamp(u, .2 - w / 2, w / 2 - .2); v = d / 2 - .12; } else { const a = clamp(Math.atan2(v, u), .5, Math.PI - .5); u = Math.cos(a) * .47; v = Math.sin(a) * .47; }
+  p.x = q.x + u * c + v * s; p.z = q.z - u * s + v * c; p.r = q.r; return p;
+}
+
+/* corners point along x, flat sides face the fence and the yard */
+function lampParts() {
+  const flat = g => { const o = g.toNonIndexed(); o.computeVertexNormals(); return o; };
+  const hex = (top, bot, y0, y1, open = true) => flat(new THREE.CylinderGeometry(top, bot, y1 - y0, 6, 1, open).rotateY(Math.PI / 6).translate(0, (y0 + y1) / 2, 0));
+  const y0 = .935, y1 = 1.205, r0 = .1235, r1 = .171, body = [
+    new THREE.CylinderGeometry(.185, .2, .035, 28).translate(0, .0175, 0), new THREE.CylinderGeometry(.052, .085, .04, 16).translate(0, .055, 0), new THREE.CylinderGeometry(.045, .045, .87, 16).translate(0, .465, 0),
+    hex(.118, .06, .885, .912), hex(.138, .118, .912, y0 + .012, false), hex(r1 + .012, r1 + .008, y1 - .02, y1), hex(.239, .239, y1, y1 + .004, false),
+    hex(.239, .239, y1, y1 + .03), hex(.202, .239, y1 + .03, y1 + .056), hex(.176, .202, y1 + .056, y1 + .105), hex(.161, .176, y1 + .105, y1 + .142), hex(.161, .161, y1 + .138, y1 + .142, false),
+  ];
+  for (let i = 0; i < 6; i++) {
+    const a = i * Math.PI / 3, p = V3(Math.cos(a) * r0, y0, Math.sin(a) * r0), q = V3(Math.cos(a) * r1, y1, Math.sin(a) * r1), v = q.clone().sub(p), m = p.add(q).multiplyScalar(.5);
+    body.push(new THREE.BoxGeometry(.022, v.length(), .03).rotateY(-a).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0, 1, 0), v.normalize())).translate(m.x, m.y, m.z));
+  }
+  return {
+    body: mergeGeometries(body.map(g => g.index ? g.toNonIndexed() : g)), glass: hex(r1 - .006, r0 - .004, y0 + .01, y1),
+    bulb: new THREE.LatheGeometry([[0, 1.0], [.022, 1.004], [.038, 1.02], [.046, 1.05], [.046, 1.2]].map(p => new THREE.Vector2(...p)), 14), cell: new THREE.BoxGeometry(.215, .012, .13).translate(0, y1 + .144, 0),
+  };
+}
+function cellTexture() {
+  const [c, g] = canvas(128, 80), f = g.createLinearGradient(0, 0, 128, 80); f.addColorStop(0, '#16305f'); f.addColorStop(.5, '#24498a'); f.addColorStop(1, '#122750'); g.fillStyle = f; g.fillRect(0, 0, 128, 80);
+  g.strokeStyle = 'rgba(190,212,245,.75)'; const line = (w, ...p) => { g.lineWidth = w; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[2], p[3]); g.stroke(); }; for (let x = 0; x <= 128; x += 16) line(1.5, x, 0, x, 80); for (const y of [0, 40, 80]) line(3, 0, y, 128, y); return asTexture(c, { repeat: false });
+}
+/* one pane, lit from behind by the bulb */
+function paneTexture() {
+  const [c, g] = canvas(64); g.fillStyle = '#5a5a5a'; g.fillRect(0, 0, 64, 64); g.setTransform(1, 0, 0, 1.35, 32, 27); const f = g.createRadialGradient(0, 0, 2, 0, 0, 34); f.addColorStop(0, '#fff'); f.addColorStop(.35, '#cfcfcf'); f.addColorStop(1, 'rgba(90,90,90,0)'); g.fillStyle = f; g.fillRect(-32, -40, 64, 80);
+  const t = asTexture(c); t.repeat.set(6, 1); return t;
+}
+
+/* Every surface near a lantern adds up its glow. That is far cheaper than two dozen real lights, and it follows the shape
+   of the lantern: shade from the cap, the bottom plate and the six ribs. A small map holds the four nearest lights for each
+   square foot of the yard, so a pixel only looks at the few that reach it */
+const CELLS = { x: -39, z: -1, w: 56, h: 34 }, GLOW = { solarAt: { value: Array.from({ length: LAMP.max }, () => new THREE.Vector4()) }, solarMap: { value: new THREE.DataTexture(new Uint8Array(CELLS.w * CELLS.h * 4).fill(255), CELLS.w, CELLS.h) }, solarTint: { value: new THREE.Color(0) } };
+function takesGlow(mat) {
+  const was = mat.onBeforeCompile;
+  mat.onBeforeCompile = (s, r) => {
+    was.call(mat, s, r); Object.assign(s.uniforms, GLOW);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform vec4 solarAt[ ${LAMP.max} ]; uniform sampler2D solarMap; uniform vec3 solarTint;\nvoid main() {`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      if ( solarTint.r > 0. ) {
+        vec3 wp = cameraPosition - ( vec4( vViewPosition, 0. ) * viewMatrix ).xyz, wn = inverseTransformDirection( geometryNormal, viewMatrix ); float sum = 0.;
+        ivec2 cell = ivec2( floor( wp.xz - vec2( ${CELLS.x}, ${CELLS.z} ) ) ); bool inYard = cell.x >= 0 && cell.y >= 0 && cell.x < ${CELLS.w} && cell.y < ${CELLS.h};
+        ivec4 near4 = inYard ? ivec4( texelFetch( solarMap, cell, 0 ) * 255. + .5 ) : ivec4( 255 );
+        for ( int k = 0; k < 4; k ++ ) {
+          if ( near4[ k ] >= ${LAMP.max} ) break; vec4 at = solarAt[ near4[ k ] ]; vec3 l = at.xyz - wp; float r2 = dot( l.xz, l.xz ), fade = 1. - r2 / 56.; if ( fade <= 0. ) continue;
+          float d2 = dot( l, l ), c = ( at.w > .5 ? l.z : l.x ) / sqrt( r2 + 1e-4 ), rib = abs( 4. * c * c * c - 3. * c ); l /= sqrt( d2 );
+          float face = dot( wn, l );
+          #ifdef LAMBERT
+            face = face * .68 + .32;
+          #endif
+          sum += max( face, 0. ) / ( d2 + .12 ) * smoothstep( -.72, -.4, l.y ) * ( 1. - .8 * smoothstep( .62, .92, l.y ) ) * ( 1. - .38 * smoothstep( .86, .99, rib ) ) * fade * fade;
+        }
+        reflectedLight.directDiffuse += sum * solarTint * BRDF_Lambert( material.diffuseColor );
+      }`);
+  };
+  mat.customProgramCacheKey = () => 'glow' + was;
+}
+
+class LampField {
+  constructor(scene, lit) {
+    this.root = new THREE.Group(); scene.add(this.root); this.geo = lampParts(); const std = o => new THREE.MeshStandardMaterial(o);
+    this.mat = { body: std({ color: 0x191817, roughness: .46, metalness: .35 }), cell: std({ map: cellTexture(), roughness: .2, metalness: .25 }), bulb: new THREE.MeshBasicMaterial({ color: 0xffffff }), glass: std({ color: 0x6d512c, emissive: 0xff8f24, emissiveMap: paneTexture(), emissiveIntensity: 0, roughness: .12, transparent: true, opacity: .5, side: THREE.DoubleSide, depthWrite: false }) };
+    this.part = {}; for (const k in this.mat) { const m = new THREE.InstancedMesh(this.geo[k], this.mat[k], LAMP.max); m.castShadow = m.receiveShadow = k === 'body'; m.frustumCulled = false; m.count = 0; this.part[k] = m; this.root.add(m); }
+    /* a soft glow that always faces the camera and sits just in front of the lantern, the way a bright light bleeds over its frame */
+    const [c, g] = canvas(128), f = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [at, a] of [[0, .6], [.06, .42], [.14, .24], [.28, .1], [.5, .035], [.75, .009], [1, 0]]) f.addColorStop(at, `rgba(255,255,255,${a})`); g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+    const glow = this.mat.halo = new THREE.MeshBasicMaterial({ map: asTexture(c, { repeat: false }), color: 0xffa040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+    glow.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4( 0., ${LAMP.bulb.toFixed(2)}, 0., 1. ); mvPosition.xyz += vec3( position.xy, .36 ); gl_Position = projectionMatrix * mvPosition;`); };
+    const m = this.halo = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.7, 2.7), glow, LAMP.max); m.frustumCulled = false; m.count = 0; m.renderOrder = 2; this.part.halo = m; this.root.add(m);
+    for (const m of lit) takesGlow(m);
+  }
+  sync(list) {
+    const n = Math.min(LAMP.max, list.length), m = new THREE.Matrix4();
+    for (let i = 0; i < n; i++) { const p = list[i], y = p.y || 0, side = Math.abs(Math.sin(p.r)) > .5; m.makeRotationY(side ? Math.PI / 2 : 0).setPosition(p.x, y, p.z); for (const k in this.part) this.part[k].setMatrixAt(i, m); GLOW.solarAt.value[i].set(p.x, y + LAMP.bulb, p.z, side ? 1 : 0); }
+    const map = GLOW.solarMap.value, at = GLOW.solarAt.value.slice(0, n); map.image.data.fill(255); map.needsUpdate = true;
+    for (let z = 0, o = 0; z < CELLS.h; z++) for (let x = 0; x < CELLS.w; x++, o += 4) at.map((v, i) => [(v.x - CELLS.x - x - .5) ** 2 + (v.z - CELLS.z - z - .5) ** 2, i]).filter(d => d[0] < 68).sort((a, b) => a[0] - b[0]).slice(0, 4).forEach((d, k) => { map.image.data[o + k] = d[1]; });
+    for (const k in this.part) { this.part[k].count = n; this.part[k].instanceMatrix.needsUpdate = true; }
+  }
+  /* k runs from 0 by day to 1 after dusk */
+  glow(k) {
+    GLOW.solarTint.value.set(0xffa64d).multiplyScalar(9 * k); this.mat.halo.opacity = k; this.halo.visible = k > .01;
+    this.mat.bulb.color.set(0x8d8069).lerp(new THREE.Color(0xffd98a).multiplyScalar(3), k); this.mat.glass.emissiveIntensity = 3.4 * k;
+  }
+  /* one plain geometry in flat colors, for the button picture and the see-through copy that follows the pointer */
+  portrait() { const f = new Foliage(9), g = this.geo; f.solid(g.body, 0x2b2927).solid(g.glass, 0xf3a83c).solid(g.bulb, 0xfff0b8).solid(g.cell, 0x2f5fae); return f.geometry(); }
+}
+
+/* An even row in front of the plants on all three sides: one light in each back corner, then equal steps to the gates.
+   A light slides along, or a little into the yard, when a pot stands in its place */
+function lampRow(gap, items, gz) {
+  const L = YARD.left + LAMP.off, B = YARD.back - LAMP.off, R = z => YARD.right(z) - LAMP.off, out = [], tries = [], full = items.filter(p => !isLamp(p));
+  for (let a = 0; a < 1.85; a += .1) for (const s of a ? [1, -1] : [1]) for (let o = 0; o < 1.25; o += .1) tries.push([a * s, o, a + o * 2.2]); tries.sort((p, q) => p[2] - q[2]);
+  const under = p => { const [u, v] = local(p, gz); return Math.abs(u) < GZ.px + .5 && Math.abs(v) < GZ.pz + .5; };
+  const put = (x, z, ax, az, ix, iz, r) => { for (const [a, o] of tries) { const p = { t: 'solar', x: +(x + ax * a + ix * o).toFixed(2), z: +(z + az * a + iz * o).toFixed(2), r }; if (under(p)) return; if (!full.some(q => touching(p, q))) return out.push(p); } };
+  const steps = len => Math.max(1, Math.round(len / gap)), end = 7.8, start = 4.7, W = R(B) - L, nb = steps(W), nl = steps(B - end), nr = steps(B - start);
+  for (let i = nl; i > 0; i--) put(L, lerp(B, end, i / nl), 0, 1, 1, 0, Math.PI / 2);
+  for (let i = 0; i <= nb; i++) put(L + W * i / nb, B, 1, 0, 0, -1, 0);
+  for (let i = 1; i <= nr; i++) { const z = lerp(B, start, i / nr); put(R(z), z, 0, 1, -1, 0, Math.PI / 2); }
+  return out;
+}
+/* The same row with each light in the planter nearest to its place, where a stake has soil to hold it */
+const planters = items => items.filter(q => ITEMS[q.t].room && lampSide(q) !== 'open');
+function potRow(gap, items, gz) {
+  const free = planters(items).map(q => [q, q.x + Math.sin(q.r) * 1.1, q.z + Math.cos(q.r) * 1.1]), out = [];
+  for (const p of lampRow(gap, [], gz)) {
+    let best = -1, bd = gap * .8; free.forEach(([, x, z], i) => { const d = Math.hypot(x - p.x, z - p.z); if (d < bd) { bd = d; best = i; } }); if (best < 0) continue;
+    const [[q, x, z]] = free.splice(best, 1), l = standIn({ t: 'solar', x, z }, q); l.x = +l.x.toFixed(2); l.z = +l.z.toFixed(2); out.push(l);
+  }
+  return out;
+}
+const lampSide = p => { const d = { left: p.x - YARD.left, back: YARD.back - p.z, right: YARD.right(p.z) - p.x }, k = Object.keys(d).sort((a, b) => d[a] - d[b])[0]; return d[k] < 4.5 ? k : 'open'; };
+
+/* Hours of direct sun a day at one point, after shade from the fence, house, gazebo roof and plants.
+   The lowest 8 degrees are left out, since houses and trees all around block them */
+const sunPath = {};
+function sunHours(p, season, gz, items) {
+  const path = sunPath[season] ??= (() => { const l = []; for (let h = 4.5; h < 20.5; h += .2) { const s = sunAt(season, h); if (s.alt > 8) l.push(sunVector(s.az, s.alt)); } return l; })(), H = 6.17, box = new THREE.Box3(), ray = new THREE.Ray(), hit = V3(); let n = 0;
+  const roof = (x, z) => x < -23.2 ? lerp(9.2, 13.6, clamp((1.8 - z) / 10.8, 0, 1)) : ROOF.top - ROOF.slope * Math.abs(x - ROOF.ridgeX);
+  const tall = items.filter(q => !isLamp(q) && ITEMS[q.t].h > p.y && Math.hypot(q.x - p.x, q.z - p.z) < 14).map(q => [ITEMS[q.t], new THREE.Matrix4().makeRotationY(q.r).setPosition(q.x, 0, q.z).invert()]);
+  for (const v of path) {
+    const at = t => t > 1e-6 && t < 1e6 ? [p.x + v.x * t, p.y + v.y * t, p.z + v.z * t] : null; let c;
+    if (v.z > 0 && (c = at((YARD.back - p.z) / v.z)) && c[1] < H && c[0] > YARD.left && c[0] < 16.3) continue;
+    if ((c = at(((v.x > 0 ? YARD.right(p.z) : YARD.left) - p.x) / v.x)) && c[1] < H && c[2] > 0 && c[2] < YARD.back) continue;
+    if (v.z < 0 && [1.3, -4, -9, -16, -26, -39].some(z => (c = at((z - p.z) / v.z)) && c[0] > -39 && c[0] < 12.5 && c[1] < roof(c[0], z))) continue;
+    if (roofBlocks(p, v, gz) || tall.some(([d, inv]) => { ray.origin.copy(p); ray.direction.copy(v); ray.applyMatrix4(inv); const [a, b] = [d.w * .44, d.d * .44]; box.min.set(-a, d.clear || 0, -b); box.max.set(a, d.h * .97, b); return ray.intersectBox(box, hit); })) continue;
+    n += .2;
+  }
+  return n;
+}
+
+/* =====================================================================
+   8. Sun, sky and light
    ===================================================================== */
 const SITE = { lat: 33, lon: -117 };               // rounded to a whole degree on purpose
 const SEASONS = { winter: { m: 12, d: 26, tz: -8, name: 'Winter' }, spring: { m: 3, d: 21, tz: -7, name: 'Spring & fall' }, summer: { m: 7, d: 15, tz: -7, name: 'Summer' } };
@@ -1236,7 +1406,7 @@ function overlooked(gz) {
 }
 
 /* =====================================================================
-   8. The planner: places, saved state, stage, panel
+   9. The planner: places, saved state, stage, panel
    ===================================================================== */
 const SPOTS = [
   { id: 'center', name: 'Center of the yard', x: -10.9, z: 15.9, r: 0, why: 'Where you asked for it. Even walkways all round, but it cuts the yard into four smaller areas.' },
@@ -1248,7 +1418,7 @@ const SPOTS = [
 const LIGHTS = { candle: ['Candle', 0xff9a45], warm: ['Warm', 0xffc27a], soft: ['Soft white', 0xffe4c4], blue: ['Blue', 0x4f86ff], pink: ['Pink', 0xff5a9e] };
 const T0 = 5, T1 = 23, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, KEY = 'backyard-gazebo-planner';
 const { x: CX, z: CZ } = SPOTS[0];
-const fresh = () => ({ v: 1, hour: 9.55, season: 'winter', gz: { x: CX, z: CZ, r: 0, id: 'center' }, plants: defaultPlanting(), curtains: 'tied', lights: { mode: 'auto', string: true, pend: true, level: .8, color: 'warm' }, show: { dining: true, lounge: true, cone: true }, ruler: true });
+const fresh = () => { const gz = { x: CX, z: CZ, r: 0, id: 'center' }, p = defaultPlanting(); return { v: 1, hour: 9.55, season: 'winter', gz, plants: [...p, ...lampRow(6, p, gz)], solar: { on: true, gap: 6, pot: false }, curtains: 'tied', lights: { mode: 'auto', string: true, pend: true, level: .8, color: 'warm' }, show: { dining: true, lounge: true, cone: true }, ruler: true }; };
 let S = fresh(), past = [], tab = 'gazebo', placing = null, sel = null, drag = null, playing = false;
 
 /* ---- saving ------------------------------------------------------------------- */
@@ -1256,10 +1426,11 @@ let saveT = 0;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } }, 250); };
 function adopt(o) {
   if (!o || o.v !== 1 || !Array.isArray(o.plants) || !SEASONS[o.season]) return;
-  const f = fresh(); S = { ...f, ...o, gz: { ...f.gz, ...o.gz }, lights: { ...f.lights, ...o.lights }, show: { ...f.show, ...o.show }, plants: o.plants.filter(p => PLANTS[p.t] && isFinite(p.x) && isFinite(p.z)) };
+  const f = fresh(); S = { ...f, ...o, gz: { ...f.gz, ...o.gz }, lights: { ...f.lights, ...o.lights }, show: { ...f.show, ...o.show }, solar: { ...f.solar, ...o.solar }, plants: o.plants.filter(p => ITEMS[p.t] && isFinite(p.x) && isFinite(p.z)) };
+  if (!o.solar) S.plants.push(...lampRow(S.solar.gap, S.plants.map(worldOf), S.gz));       // a design saved before the solar lights existed
   if (!LIGHTS[S.lights.color]) S.lights.color = 'warm';
 }
-const remember = () => { past.push(JSON.stringify([S.plants, S.gz])); if (past.length > 80) past.shift(); };
+const remember = () => { past.push(JSON.stringify([S.plants, S.gz, S.solar])); if (past.length > 80) past.shift(); };
 
 /* ---- stage --------------------------------------------------------------------- */
 const canvas3 = $('view'), stage = $('stage');
@@ -1269,8 +1440,10 @@ catch (e) { clearTimeout(window.stuck); $('load').textContent = 'This browser co
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.setClearColor(0, 0);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1.6, .3, 1600);
 buildMaterials();
-const house = buildHouse(), cone = buildCone(), gazebo = buildGazebo(), furniture = buildFurniture(), field = new PlantField(scene), day = new Daylight(scene, renderer);
-scene.add(buildGround(), buildFence(), house, buildAround(), cone, gazebo, ...house.userData.lamps); gazebo.add(furniture); gazebo.rotation.order = 'YXZ';
+const house = buildHouse(), fence = buildFence(), cone = buildCone(), gazebo = buildGazebo(), furniture = buildFurniture(), field = new PlantField(scene), day = new Daylight(scene, renderer);
+scene.add(buildGround(), fence, house, buildAround(), cone, gazebo, ...house.userData.lamps); gazebo.add(furniture); gazebo.rotation.order = 'YXZ';
+const lit = new Set([MAT.slab]); for (const o of [fence, house, cone, gazebo, field.root]) o.traverse(({ material: m }) => { if (m?.isMeshStandardMaterial || m?.isMeshLambertMaterial) lit.add(m); });
+const lamps = new LampField(scene, lit); field.geo.solar = lamps.portrait();
 const GL = gazebo.userData.lights; for (const s of GL.spots) s.shadow.autoUpdate = false;
 day.onEnv = () => invalidate();
 
@@ -1278,25 +1451,34 @@ const controls = new OrbitControls(camera, canvas3);
 Object.assign(controls, { enableDamping: !calm, dampingFactor: .09, minDistance: 2.5, maxDistance: 105, maxPolarAngle: 1.62, screenSpacePanning: false, zoomToCursor: true, keyPanSpeed: 0 });
 controls.addEventListener('change', () => invalidate());
 
-let frameOn = false, last = 0, moveRatio = Math.min(devicePixelRatio || 1, 1.5), sharpT = 0, slow = 0, fast = 0, fly = null, clockFly = null, slide = null;
+let frameOn = false, last = 0, moveRatio = Math.min(devicePixelRatio || 1, 1.5), sharpT = 0, fly = null, clockFly = null, slide = null;
 const fullRatio = () => Math.min(devicePixelRatio || 1, 2);
 function invalidate() { if (!frameOn) { frameOn = true; requestAnimationFrame(frame); } }
 const ratio = r => { if (Math.abs(renderer.getPixelRatio() - r) > .02) renderer.setPixelRatio(r); };
 const reshade = local => { renderer.shadowMap.needsUpdate = true; if (local) for (const s of GL.spots) s.shadow.needsUpdate = true; invalidate(); };
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+/* Trade sharpness for smoothness while things move, and win it back when there is headroom. When a sharper setting turns out too slow
+   it is remembered, so the picture does not keep switching, and tried again after some ten seconds of smooth movement */
+const run = { pace: 17, held: 0, fast: 0, most: 2, grew: false };
+function pacing(dt) {
+  if (dt >= 100) { run.pace = 17; run.held = 0; return; }                       // first frame after a rest
+  if (++run.held < 5) return; run.pace = lerp(run.pace, Math.min(dt, 45), .08); // a change of size costs a few frames itself
+  const low = run.pace > 38 ? .6 : 1.25, set = r => { moveRatio = r; run.pace = 17; run.held = run.fast = 0; };
+  if (run.pace > 21.5) { if (moveRatio > low) { set(Math.max(low, moveRatio * .88)); if (run.grew) run.most = moveRatio; run.grew = false; } run.fast = 0; }
+  else if (run.pace < 18 && ++run.fast > 45) { if (run.fast > 600) { run.most *= 1.15; run.fast = 46; } const r = Math.min(fullRatio(), run.most, moveRatio * 1.12); if (r > moveRatio + .02) { set(r); run.grew = true; } }
+}
 function frame(now) {
   frameOn = false; const dt = Math.min(100, now - last); last = now; let busy = !!drag;
   if (fly) { fly.t = Math.min(1, fly.t + dt / fly.ms); const e = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, e); camera.position.y += Math.sin(Math.PI * e) * fly.lift; controls.target.lerpVectors(fly.t0, fly.t1, e); camera.userData.fov = lerp(fly.f0, fly.f1, e); lens(); if (fly.t === 1) fly = null; busy = true; }
-  if (slide) { slide.t = Math.min(1, slide.t + dt / 650); const e = ease(slide.t); S.gz.x = lerp(slide.a.x, slide.b.x, e); S.gz.z = lerp(slide.a.z, slide.b.z, e); S.gz.r = lerp(slide.a.r, slide.b.r, e); if (slide.t === 1) { Object.assign(S.gz, slide.b); slide = null; facts(); } moveGazebo(); busy = true; }
+  if (slide) { slide.t = Math.min(1, slide.t + dt / 650); const e = ease(slide.t); S.gz.x = lerp(slide.a.x, slide.b.x, e); S.gz.z = lerp(slide.a.z, slide.b.z, e); S.gz.r = lerp(slide.a.r, slide.b.r, e); if (slide.t === 1) { Object.assign(S.gz, slide.b); slide = null; facts(); moved(); } moveGazebo(); busy = true; }
   if (clockFly) { clockFly.t = Math.min(1, clockFly.t + dt / clockFly.ms); setHour(lerp(clockFly.a, clockFly.b, ease(clockFly.t)), clockFly.t < 1); if (clockFly.t === 1) clockFly = null; busy = true; }
   if (playing) { const h = S.hour + dt / 1000 * .75; if (h >= T1) { setHour(T1); play(false); } else setHour(h, true); busy = true; }
   if (controls.update()) busy = true;
   above();
   if (busy) {
     ratio(moveRatio); clearTimeout(sharpT); sharpT = setTimeout(() => { ratio(fullRatio()); draw(); }, 170);
-    /* trade sharpness for smoothness while things move, and win it back when there is headroom */
-    if (dt > 38 && dt < 100) { if (++slow > 5) { moveRatio = Math.max(.6, moveRatio * .85); slow = 0; } fast = 0; } else if (dt < 18) { if (++fast > 45) { moveRatio = Math.min(fullRatio(), moveRatio * 1.12); fast = 0; } slow = 0; }
+    pacing(dt);
   }
   draw(); if (busy) invalidate();
 }
@@ -1318,6 +1500,7 @@ const VIEWS = {
   fence: ['From the house', 'House', () => [V3(12, 23, -21), V3(-11.8, 0, 17), 45]],
   above: ['Overhead', 'Above', () => [V3(-10.7, 66, 16.4), V3(-10.7, 0, 15.8), 38]],
   door: ['Sliding door', 'Door', () => { const t = V3(S.gz.x, 3.4, S.gz.z), p = V3(3.1, 5.5, 1.1); t.sub(p).setLength(12).add(p); return [p, t, 66]; }],
+  row: ['Along the fence', 'Fence', () => { const [a, b] = [halfX(S.gz) + 1, halfZ(S.gz) + 1], p = V3(-29, 5, 8.5), taken = Math.abs(p.x - S.gz.x) < a && Math.abs(p.z - S.gz.z) < b; return taken ? [V3(-35.4, 4.3, 26.9), V3(-22, 1.5, 29.7), 58] : [p, V3(-35.6, 1.4, 22), 60]; }],
   under: ['Under the gazebo', 'Inside', () => [inGazebo(8.3, 5, -3.9), inGazebo(-3, 3.3, .9), 66]],
 };
 function look(id, jump) {
@@ -1364,6 +1547,7 @@ function glow() {
   /* by day the glow is lost against the sky */
   const night = lerp(.25, 1, day.dark); GL.haloS.material.color.copy(c); GL.haloP.material.color.copy(c); GL.haloS.material.opacity = s * night; GL.haloP.material.opacity = p * .6 * night;
   GL.string.visible = L.string; GL.pend.visible = L.pend; for (const l of house.userData.lamps) l.intensity = 17 * day.dark; MAT.lampGlass.emissiveIntensity = 2.4 * day.dark;
+  lamps.glow(1 - smoothstep(day.alt, -4.5, .5));       // solar lights switch themselves on as the sun goes down
 }
 
 /* ---- gazebo ------------------------------------------------------------------------------ */
@@ -1371,7 +1555,7 @@ const turned90 = g => Math.abs(Math.sin(g.r)) > .5, halfX = g => (turned90(g) ? 
 function gaps(g) { const hx = halfX(g), hz = halfZ(g); return { house: g.z - hz, back: YARD.back - g.z - hz, left: g.x - hx - YARD.left, right: Math.min(YARD.right(g.z - hz), YARD.right(g.z + hz)) - g.x - hx }; }
 function fit(g) { const hx = halfX(g), hz = halfZ(g); g.x = clamp(g.x, YARD.left + hx + .2, 15.7 - hx); g.z = clamp(g.z, hz + 1.5, YARD.back - hz - .2); return g; }
 function moveGazebo() { gazebo.position.set(S.gz.x, 0, S.gz.z); gazebo.rotation.y = S.gz.r; plantsChanged(); cone.visible = S.show.cone && !(Math.abs(cone.position.x - S.gz.x) < halfX(S.gz) + .4 && Math.abs(cone.position.z - S.gz.z) < halfZ(S.gz) + .4); rulers(); reshade(true); }
-function sendGazebo(to, id) { remember(); const b = fit({ x: to.x, z: to.z, r: to.r }); S.gz.id = id; b.id = id; if (calm) { Object.assign(S.gz, b); moveGazebo(); facts(); } else slide = { t: 0, a: { ...S.gz }, b }; spotsUI(); facts(b); undoUI(); save(); invalidate(); }
+function sendGazebo(to, id) { remember(); const b = fit({ x: to.x, z: to.z, r: to.r }); S.gz.id = id; b.id = id; if (calm) { Object.assign(S.gz, b); moveGazebo(); facts(); moved(); } else slide = { t: 0, a: { ...S.gz }, b }; spotsUI(); facts(b); undoUI(); save(); invalidate(); }
 function facts(g = S.gz) {
   const G = gaps(g), W = YARD.right(16) - YARD.left, open = [[G.left, YARD.back], [G.right, YARD.back], [W, G.house], [W, G.back]].sort((a, b) => b[0] * b[1] - a[0] * a[1])[0], shade = doorShade('summer', g), hid = 1 - overlooked(g), f = v => v.toFixed(1), pc = v => Math.round(v * 100);
   const spot = SPOTS.find(s => s.id === S.gz.id); $('factname').textContent = spot ? spot.name : 'Your own spot';
@@ -1395,16 +1579,34 @@ function rulers() {
 /* ---- plants ----------------------------------------------------------------------------------- */
 const worldOf = p => { if (!p.g) return p; const v = inGazebo(p.x, 0, p.z); return { t: p.t, x: v.x, z: v.z, r: p.r + S.gz.r }; };
 let placed = [];
-function plantsChanged(ui = false) { placed = S.plants.map(worldOf); field.sync(placed); reshade(true); mark(); if (ui) { plantUI(); save(); } }
-const box = p => { const d = PLANTS[p.t], c = Math.abs(Math.cos(p.r)), s = Math.abs(Math.sin(p.r)); return [(d.w * c + d.d * s) / 2, (d.w * s + d.d * c) / 2]; };
+/* while the row is evenly spaced it keeps itself tidy: it is laid out again whenever the plants or the gazebo have changed */
+function relay() {
+  if (!S.solar.gap) return; const keep = sel?.kind === 'plant' && S.plants[sel.i], rest = S.plants.filter(p => !isLamp(p)), at = rest.map(worldOf), pots = S.solar.pot ? potRow(S.solar.gap, at, S.gz) : [];
+  S.plants = [...rest, ...(pots.length ? pots : lampRow(S.solar.gap, at, S.gz))]; if (keep) sel.i = S.plants.indexOf(keep);
+}
+/* lights that stand in a pot travel with it */
+const riders = i => S.plants.filter(l => isLamp(l) && potUnder(l, placed) === placed[i]).map(l => [l, ...local(l, placed[i])]);
+const carry = (list, p) => { const c = Math.cos(p.r), s = Math.sin(p.r); for (const [l, u, v] of list) { l.x = +(p.x + u * c + v * s).toFixed(2); l.z = +(p.z - u * s + v * c).toFixed(2); l.r = p.r; } };
+const moved = () => plantsChanged(true, !S.solar.pot);
+function plantsChanged(ui = false, lay = ui) { if (lay) relay(); placed = S.plants.map(worldOf); placed = placed.map(p => isLamp(p) ? { ...p, y: perch(p) } : p); field.sync(placed, S.solar.on); lamps.sync(S.solar.on ? placed.filter(isLamp) : []); reshade(true); mark(); chargeSoon(); if (ui) { plantUI(); solarUI(); save(); } }
+const perch = p => { const q = potUnder(p, placed); return q ? PLANTS[q.t].pot[2] - .08 : 0; };     // a light over a pot stands in its soil
+const box = p => extent(p);
+/* a light joins the row in front of the plants, or the pot it is dropped on; elsewhere it stays where it is put */
+function snapLamp(p) {
+  const pot = potUnder(p, placed); if (pot) return standIn(p, pot); const q = { ...p }, near = d => Math.abs(d - LAMP.off) < .8;
+  if (near(YARD.right(p.z) - p.x)) { q.x = YARD.right(p.z) - LAMP.off; q.r = Math.PI / 2; } else if (near(p.x - YARD.left)) { q.x = YARD.left + LAMP.off; q.r = Math.PI / 2; } if (near(YARD.back - p.z)) { q.z = YARD.back - LAMP.off; q.r = 0; }
+  if (!placed.some(o => !isLamp(o) && touching(q, o))) p = q; p.x = clamp(p.x, YARD.left + .35, YARD.right(p.z) - .35); p.z = clamp(p.z, .4, YARD.back - .35); return p;
+}
 /* near a fence a plant lines up with it; elsewhere it stays where it is put */
 function snap(p) {
-  const d = PLANTS[p.t], g = d.d / 2, R = YARD.right(p.z);
+  if (isLamp(p)) return snapLamp(p); const d = PLANTS[p.t], g = d.d / 2, R = YARD.right(p.z);
   if (YARD.back - p.z < g + 1.7) { p.z = YARD.back - g - .25; p.r = Math.PI; } else if (R - p.x < g + 1.7) { p.x = R - g - .4; p.r = -Math.PI / 2; } else if (p.x - YARD.left < g + 1.7) { p.x = YARD.left + g + .4; p.r = Math.PI / 2; } else if (p.z < g + 1.2) { p.z = g + .3; p.r = 0; }
   const [a, b] = box(p); p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); p.z = clamp(p.z, b + .2, YARD.back - b - .2); return p;
 }
-const touching = (p, q) => { const [a, b] = box(p), [c, d] = box(q); return Math.abs(p.x - q.x) < a + c - .05 && Math.abs(p.z - q.z) < b + d - .05; };
+/* the middle of the widest gap in the row */
+function freeLamp() { const have = placed.filter(isLamp); let best = null, bd = .6; for (const p of lampRow(.5, placed, S.gz)) { const d = Math.min(99, ...have.map(q => Math.hypot(p.x - q.x, p.z - q.z))); if (d > bd) { bd = d; best = p; } } return best; }
 function freeSpot(t, fenceOnly = false) {
+  if (t === 'solar') return freeLamp();
   const d = PLANTS[t], gx = halfX(S.gz), gz = halfZ(S.gz);
   for (const run of fenceRuns()) for (let s = run.a + d.w / 2; s <= run.b - d.w / 2; s += .2) {
     if (run.skip.some(([p, q]) => s + d.w / 2 > p && s - d.w / 2 < q)) continue; const [x, z] = run.at(s, d.d / 2 + .25), me = { t, x: +x.toFixed(2), z: +z.toFixed(2), r: run.r }, [a, b] = box(me);
@@ -1413,8 +1615,9 @@ function freeSpot(t, fenceOnly = false) {
   if (!fenceOnly) for (let z = 27; z > 4; z -= 1.5) for (let x = 13; x > -35; x -= 1.5) { const me = { t, x, z, r: 0 }; if ((Math.abs(x - S.gz.x) > gx + 2 || Math.abs(z - S.gz.z) > gz + 2) && !placed.some(p => touching(p, me))) return me; }
   return null;
 }
-function addPlant(p) { remember(); S.plants.push({ t: p.t, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: p.r }); plantsChanged(true); }
-function undo() { const s = past.pop(); if (!s) return; const [p, g] = JSON.parse(s); slide = null; S.plants = p; S.gz = g; select(null); moveGazebo(); spotsUI(); facts(); plantUI(); save(); }
+const byHand = t => { if (t === 'solar') { S.solar.gap = 0; S.solar.on = true; } };       // from now on the lights stay exactly where they are put
+function addPlant(p) { remember(); byHand(p.t); const q = { t: p.t, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: p.r }; S.plants.push(q); plantsChanged(true); return S.plants.indexOf(q); }
+function undo() { const s = past.pop(); if (!s) return; const [p, g, l] = JSON.parse(s); slide = null; S.plants = p; S.gz = g; S.solar = l; select(null); moveGazebo(); spotsUI(); facts(); plantUI(); solarUI(); save(); }
 
 /* ---- selecting, dragging, placing ------------------------------------------------------------------ */
 const ghostMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: .72 }); ghostMat.onBeforeCompile = MAT.leaf.onBeforeCompile;
@@ -1427,11 +1630,16 @@ function hitGazebo(ray) {
   const test = (x0, y0, z0, x1, y1, z1) => { b.min.set(x0, y0, z0); b.max.set(x1, y1, z1); if (!b.containsPoint(r.origin) && r.intersectBox(b, h)) d = Math.min(d, h.distanceTo(r.origin)); };
   for (const x of [-GZ.px, 0, GZ.px]) for (const z of [-GZ.pz, GZ.pz]) test(x - .6, 0, z - .6, x + .6, 6.8, z + .6); if (S.show.dining) test(-8.2, 0, -3.9, -1.2, 2.7, 3.9); if (S.show.lounge) test(1.7, 0, -5.6, 9, 2.6, 5.6); return d;
 }
-function pickAt(e) { const ray = aim(e), p = field.pick(ray), g = hitGazebo(ray); if (p && p.dist < g) return { kind: 'plant', i: p.i }; return g < Infinity ? { kind: 'gazebo' } : null; }
+/* distance to where a ray meets the fence, so nothing is picked through it */
+function hitFence(r) {
+  const o = r.origin, d = r.direction; let best = Infinity; const test = (t, at) => { if (t > 0 && t < best) { const y = o.y + d.y * t, s = at(t); if (y > 0 && y < 6.2 && s) best = t; } }, X = t => o.x + d.x * t, Z = t => o.z + d.z * t;
+  test((YARD.back - o.z) / d.z, t => X(t) > YARD.left && X(t) < 16); test((YARD.left - o.x) / d.x, t => Z(t) > .2 && Z(t) < YARD.back); test((16 - o.x) / d.x, t => Z(t) > 0 && Z(t) < YARD.back); return best;
+}
+function pickAt(e) { const ray = aim(e), p = field.pick(ray, 18 * Math.tan(degToRad(camera.fov / 2)) / canvas3.clientHeight), g = hitGazebo(ray); if (p && p.dist < g && p.dist < hitFence(ray)) return { kind: 'plant', i: p.i }; return g < Infinity ? { kind: 'gazebo' } : null; }
 const same = (a, b) => !!a && !!b && a.kind === b.kind && a.i === b.i;
 function select(s) {
   sel = s; const p = $('pill'), ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`; p.hidden = !s;
-  if (s) p.innerHTML = s.kind === 'plant' ? `<b>${PLANTS[S.plants[s.i].t].name}</b><button type="button" data-do="turn">${ic('turn')}Turn</button><button type="button" data-do="copy">${ic('copy')}Copy</button><button type="button" data-do="drop">${ic('bin')}Remove</button>` : `<b>Gazebo</b><button type="button" data-do="turn">${ic('turn')}Turn</button><button type="button" data-do="done">Done</button>`;
+  if (s) p.innerHTML = s.kind === 'plant' ? `<b>${ITEMS[S.plants[s.i].t].name}</b>${isLamp(S.plants[s.i]) ? '' : `<button type="button" data-do="turn">${ic('turn')}Turn</button>`}<button type="button" data-do="copy">${ic('copy')}Copy</button><button type="button" data-do="drop">${ic('bin')}Remove</button>` : `<b>Gazebo</b><button type="button" data-do="turn">${ic('turn')}Turn</button><button type="button" data-do="done">Done</button>`;
   mark(); tip(); invalidate();
 }
 /* outline on the ground under whatever is selected */
@@ -1440,15 +1648,15 @@ function mark() {
   const t = sel.kind === 'gazebo' ? .16 : .11; bar(ring, 0, x, z - b, 2 * a + t, t, .07); bar(ring, 1, x, z + b, 2 * a + t, t, .07); bar(ring, 2, x - a, z, t, 2 * b, .07); bar(ring, 3, x + a, z, t, 2 * b, .07);
 }
 function tip() {
-  const t = $('tip'), msg = placing ? `Pick a spot for the ${PLANTS[placing].name.toLowerCase()}` : sel?.kind === 'gazebo' ? 'Drag the gazebo to move it' : ''; t.hidden = !msg; $('compass').classList.toggle('away', !!msg); if (msg) t.firstElementChild.textContent = msg;
+  const t = $('tip'), msg = placing ? `Pick a spot for the ${ITEMS[placing].name.toLowerCase()}` : sel?.kind === 'gazebo' ? 'Drag the gazebo to move it' : ''; t.hidden = !msg; $('compass').classList.toggle('away', !!msg); if (msg) t.firstElementChild.textContent = msg;
 }
-function pickUp(t) { placing = t; ghost.visible = false; ghostAt = null; if (t) { ghost.geometry = field.geo[t]; sel && select(null); } canvas3.classList.toggle('drop', !!t); tip(); plantUI(); invalidate(); }
-function showGhost(e) { const g = ground(aim(e)); ghost.visible = !!g; if (g) { ghostAt = snap({ t: placing, x: g.x, z: g.z, r: ghostAt?.r ?? 0 }); ghost.position.set(ghostAt.x, 0, ghostAt.z); ghost.rotation.y = ghostAt.r; } invalidate(); }
-function turnSel() { if (!sel) return; if (sel.kind === 'gazebo') return spin(); remember(); const p = S.plants[sel.i]; p.r = (p.r + Math.PI / 2) % (2 * Math.PI); plantsChanged(true); }
+function pickUp(t) { placing = t; ghost.visible = false; ghostAt = null; if (t) { ghost.geometry = field.geo[t]; sel && select(null); } canvas3.classList.toggle('drop', !!t); tip(); plantUI(); solarUI(); invalidate(); }
+function showGhost(e) { const g = ground(aim(e)); ghost.visible = !!g; if (g) { ghostAt = snap({ t: placing, x: g.x, z: g.z, r: ghostAt?.r ?? 0 }); ghost.position.set(ghostAt.x, isLamp(ghostAt) ? perch(ghostAt) : 0, ghostAt.z); ghost.rotation.y = ghostAt.r; } invalidate(); }
+function turnSel() { if (!sel) return; if (sel.kind === 'gazebo') return spin(); remember(); const p = S.plants[sel.i], ride = riders(sel.i); p.r = (p.r + Math.PI / 2) % (2 * Math.PI); carry(ride, worldOf(p)); moved(); }
 function spin() { if (slide) return; const r = turned90(S.gz) ? 0 : Math.PI / 2; sendGazebo({ x: S.gz.x, z: S.gz.z, r }, 'own'); }
-function dropSel() { if (sel?.kind !== 'plant') return; remember(); S.plants.splice(sel.i, 1); select(null); plantsChanged(true); }
-function copySel() { if (sel?.kind !== 'plant') return; const p = placed[sel.i], d = PLANTS[p.t], c = freeSpot(p.t) ?? p; let q = c; if (Math.min(YARD.back - p.z, p.x - YARD.left, YARD.right(p.z) - p.x) > 4) q = snap({ ...p, x: p.x + d.w + .3 }); addPlant(q); select({ kind: 'plant', i: S.plants.length - 1 }); }
-function nudge(dx, dz) { if (!sel) return; if (!nudge.t) remember(); clearTimeout(nudge.t); nudge.t = setTimeout(() => { nudge.t = 0; }, 900); if (sel.kind === 'gazebo') { S.gz.x += dx; S.gz.z += dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); spotsUI(); facts(); } else { const w = placed[sel.i], p = { t: w.t, x: w.x + dx, z: w.z + dz, r: w.r }, [a, b] = box(p); p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); p.z = clamp(p.z, b + .2, YARD.back - b - .2); S.plants[sel.i] = p; plantsChanged(true); } undoUI(); save(); }
+function dropSel() { if (sel?.kind !== 'plant') return; remember(); byHand(S.plants[sel.i].t); S.plants.splice(sel.i, 1); select(null); plantsChanged(true); }
+function copySel() { if (sel?.kind !== 'plant') return; const p = placed[sel.i], d = ITEMS[p.t], c = freeSpot(p.t) ?? p; if (isLamp(p) && placed.filter(isLamp).length >= LAMP.max) return; let q = c; if (Math.min(YARD.back - p.z, p.x - YARD.left, YARD.right(p.z) - p.x) > 4) q = snap({ ...p, x: p.x + (isLamp(p) ? 3 : d.w + .3) }); select({ kind: 'plant', i: addPlant(q) }); }
+function nudge(dx, dz) { if (!sel) return; if (!nudge.t) remember(); clearTimeout(nudge.t); nudge.t = setTimeout(() => { nudge.t = 0; }, 900); if (sel.kind === 'gazebo') { S.gz.x += dx; S.gz.z += dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); spotsUI(); facts(); moved(); } else { const ride = riders(sel.i), w = placed[sel.i], p = { t: w.t, x: w.x + dx, z: w.z + dz, r: w.r }, [a, b] = box(p); p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); p.z = clamp(p.z, b + .2, YARD.back - b - .2); byHand(p.t); S.plants[sel.i] = p; carry(ride, p); moved(); } undoUI(); save(); }
 
 let down = null;
 stage.addEventListener('pointerdown', e => {
@@ -1458,12 +1666,12 @@ stage.addEventListener('pointerdown', e => {
 }, true);
 canvas3.addEventListener('pointermove', e => {
   if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
-  if (drag) { if (!down?.moved) return; const g = ground(aim(e)); if (!g) return; if (!drag.started) { drag.started = true; remember(); }
-    if (sel.kind === 'gazebo') { S.gz.x = g.x + drag.dx; S.gz.z = g.z + drag.dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); facts(); } else { const w = placed[sel.i]; S.plants[sel.i] = snap({ t: w.t, x: g.x + drag.dx, z: g.z + drag.dz, r: w.r }); plantsChanged(); } return invalidate(); }
+  if (drag) { if (!down?.moved) return; const g = ground(aim(e)); if (!g) return; if (!drag.started) { drag.started = true; remember(); drag.ride = sel.kind === 'plant' ? riders(sel.i) : []; }
+    if (sel.kind === 'gazebo') { S.gz.x = g.x + drag.dx; S.gz.z = g.z + drag.dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); facts(); } else { const w = placed[sel.i]; byHand(w.t); S.plants[sel.i] = snap({ t: w.t, x: g.x + drag.dx, z: g.z + drag.dz, r: w.r }); carry(drag.ride, S.plants[sel.i]); plantsChanged(); } return invalidate(); }
   if (e.pointerType !== 'mouse') return; if (placing) { if (!e.buttons) showGhost(e); return; } if (!e.buttons) { const h = pickAt(e); canvas3.classList.toggle('over', !!h && !same(h, sel)); canvas3.classList.toggle('move', same(h, sel)); }
 });
 const release = e => {
-  if (drag) { controls.enabled = true; if (drag.started) { if (sel.kind === 'gazebo') { spotsUI(); facts(); } else { const p = S.plants[sel.i]; p.x = +p.x.toFixed(2); p.z = +p.z.toFixed(2); plantUI(); } undoUI(); save(); } drag = null; invalidate(); }
+  if (drag) { controls.enabled = true; if (drag.started) { if (sel.kind === 'gazebo') { spotsUI(); facts(); } else { const p = S.plants[sel.i]; p.x = +p.x.toFixed(2); p.z = +p.z.toFixed(2); } moved(); undoUI(); } drag = null; invalidate(); }
   else if (down && !down.moved && e.type === 'pointerup') { if (placing) { showGhost(e); if (ghostAt && ghost.visible) { addPlant(ghostAt); if (e.pointerType !== 'mouse') ghost.visible = false; } } else select(down.hit); }
   down = null;
 };
@@ -1487,7 +1695,7 @@ function overlay() {
   for (const t of tags) { const [x, y, ok] = at(t.at), show = rule.visible && t.ok && ok && x > -30 && x < w + 30 && y > 50 && y < h; t.el.style.visibility = show ? 'visible' : 'hidden'; if (show) t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
   if (sel) {
     /* buttons sit above the item, or below it when there is no room, so they never cover what you want to drag */
-    const p = $('pill'), o = sel.kind === 'gazebo' ? S.gz : placed[sel.i], big = o === S.gz, [hx, hz] = big ? [halfX(o), halfZ(o)] : box(o), top = big ? GZ.eave : PLANTS[o.t].h, a = p.offsetWidth / 2 + 8, ph = p.offsetHeight, [x, y] = at(V3(o.x, big ? GZ.H : top, o.z)); let hi = y, lo = y;
+    const p = $('pill'), o = sel.kind === 'gazebo' ? S.gz : placed[sel.i], big = o === S.gz, [hx, hz] = big ? [halfX(o), halfZ(o)] : box(o), top = big ? GZ.eave : ITEMS[o.t].h + (o.y || 0), a = p.offsetWidth / 2 + 8, ph = p.offsetHeight, [x, y] = at(V3(o.x, big ? GZ.H : top, o.z)); let hi = y, lo = y;
     for (const i of [-1, 1]) for (const j of [-1, 1]) { hi = Math.min(hi, at(V3(o.x + i * hx, top, o.z + j * hz))[1]); lo = Math.max(lo, at(V3(o.x + i * hx, 0, o.z + j * hz))[1]); }
     const py = hi - 10 - ph > 64 ? hi - 10 - ph : Math.min(lo + 10, h - ph - 8); p.style.transform = `translate(${clamp(x, a, Math.max(a, w - a)).toFixed(1)}px,${Math.max(64, py).toFixed(1)}px) translateX(-50%)`;
   }
@@ -1499,13 +1707,28 @@ const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, t]) => `<
 /* little plan of the yard for each idea: house along the top, back fence at the bottom */
 const plan = s => { const g = { ...s }, hx = halfX(g), hz = halfZ(g), k = 52 / 56, X = x => (x + 38.8) * k, Z = z => z * k + 4; return `<svg viewBox="0 0 52 36" aria-hidden="true"><rect x="1" y="4" width="50" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.500"/><rect x="1" y="1" width="44" height="4" fill="currentColor" opacity=".55"/><rect x="${X(.1)}" y="3" width="6" height="3" fill="#f0a06a"/><rect x="${X(g.x - hx)}" y="${Z(g.z - hz)}" width="${2 * hx * k}" height="${2 * hz * k}" rx="1" fill="#d2470f"/></svg>`; };
 function spotsUI() { $('spots').innerHTML = SPOTS.map(s => `<label><input type="radio" name="spot" id="spot-${s.id}" value="${s.id}"${S.gz.id === s.id ? ' checked' : ''}>${plan(s)}<span><b>${s.name}${s.tag ? `<i>${s.tag}</i>` : ''}</b><small>${s.why}</small></span></label>`).join(''); }
-const undoUI = () => { $('undo').disabled = !past.length; };
+const undoUI = () => { $('undo').disabled = $('undo2').disabled = !past.length; };
 let thumbs = {};
 function plantUI() {
-  const n = {}; for (const p of S.plants) n[p.t] = (n[p.t] || 0) + 1; const c = S.plants.length; $('count').textContent = c === 1 ? '1 plant in the yard' : `${c} plants in the yard`;
+  const n = {}; for (const p of S.plants) n[p.t] = (n[p.t] || 0) + 1; const c = S.plants.length - (n.solar || 0); $('count').textContent = c === 1 ? '1 plant in the yard' : `${c} plants in the yard`;
   if (!$('palette').children.length) $('palette').innerHTML = Object.entries(PLANTS).map(([t, p]) => `<button type="button" id="add-${t}" data-t="${t}"><img src="${thumbs[t]}" alt=""><span>${p.name}</span><small>${p.h.toFixed(1)} ft tall</small><em></em></button>`).join('');
   for (const b of $('palette').children) { const k = n[b.dataset.t] || 0; b.setAttribute('aria-pressed', placing === b.dataset.t); b.lastChild.textContent = k; b.lastChild.hidden = !k; }
   $('pots').textContent = S.plants.some(p => p.g) ? 'Remove pots at the gazebo' : 'Add pots at the gazebo'; $('clear').disabled = !c; undoUI();
+}
+/* solar lights: how many, how far apart, and how much sun reaches them */
+function solarUI() {
+  const n = S.plants.filter(isLamp).length, b = $('addlamp'); $('solar').checked = S.solar.on; $('solarbox').hidden = !S.solar.on; $('solarcount').textContent = n === 1 ? '1 light' : `${n} lights`;
+  if (!$('gaps').children.length) { seg('gaps', 'gap', [[4, '4 ft'], [6, '6 ft'], [8, '8 ft']], S.solar.gap); seg('stand', 'stand', [['ground', 'On the ground'], ['pot', 'In the planters']], ''); b.querySelector('img').src = thumbs.solar; }
+  const some = planters(placed).length > 0; for (const r of $('gaps').querySelectorAll('input')) r.checked = +r.value === S.solar.gap; $('stand-pot').disabled = !some; $('stand-pot').checked = !!S.solar.gap && S.solar.pot && some; $('stand-ground').checked = !!S.solar.gap && !(S.solar.pot && some);
+  b.setAttribute('aria-pressed', placing === 'solar'); b.disabled = n >= LAMP.max; undoUI(); charge();
+}
+let chargeT = 0; const chargeSoon = () => { clearTimeout(chargeT); chargeT = setTimeout(charge, 150); };
+function charge() {
+  clearTimeout(chargeT); if (!S.solar.on) return; const when = { winter: 'in winter', spring: 'in spring and fall', summer: 'in summer' }[S.season], by = {}, hrs = p => sunHours(p, S.season, S.gz, placed), mean = l => l.reduce((a, b) => a + b, 0) / l.length;
+  for (const p of placed.filter(isLamp)) (by[lampSide(p)] ??= []).push(hrs(V3(p.x, p.y + LAMP.h, p.z))); const names = { left: 'Left fence', back: 'Back fence', right: 'Right fence, palm side', open: 'Out in the yard' }, rows = Object.keys(names).filter(k => by[k]).map(k => [names[k], mean(by[k])]);
+  $('chargehead').textContent = `Direct sun per day ${when}`; $('charge').innerHTML = rows.map(([t, h]) => `<div><span>${t}</span><strong>${h.toFixed(1)} hours</strong><u style="--v:${Math.min(100, h / 8 * 100).toFixed(0)}%"></u></div>`).join('');
+  const low = rows.some(r => r[1] < 4), top = mean([...YARD.backPosts.map(x => [x, YARD.back + .1]), ...YARD.rightPosts.slice(1, -1).map(z => [YARD.right(z) + .1, z])].map(([x, z]) => hrs(V3(x, 6.6, z))));
+  $('chargenote').textContent = `Most solar lights ask for 6 to 8 hours.${low ? ` The fence shades lights at its foot. Solar caps on top of the fence posts would get about ${Math.round(top)}.` : ''}`;
 }
 function showTab(t) { tab = t; for (const k of ['gazebo', 'plants', 'extras']) { $(k).hidden = k !== t; const b = $('tab-' + k); b.setAttribute('aria-selected', k === t); b.tabIndex = k === t ? 0 : -1; } if (placing) pickUp(null); if (sel) select(null); rulers(); invalidate(); }
 function extrasUI() {
@@ -1515,13 +1738,13 @@ function extrasUI() {
 }
 function dress() { const c = gazebo.userData.curtains; c.tied.visible = S.curtains === 'tied'; c.net.visible = S.curtains === 'net'; c.closed.visible = S.curtains === 'closed'; furniture.userData.sets.dining.visible = S.show.dining; furniture.userData.sets.lounge.visible = S.show.lounge; moveGazebo(); }
 const askReset = on => { $('reset').innerHTML = on ? '<div class="group"><span>Put everything back to how it started?</span><div class="btns"><button class="btn" id="reset-yes" type="button">Start over</button><button class="btn" id="reset-no" type="button">Keep my design</button></div></div>' : '<button class="btn link" id="reset-ask" type="button">Start over</button>'; };
-function refresh() { extrasUI(); spotsUI(); plantUI(); dress(); drawSky(); setHour(S.hour); facts(); }
+function refresh() { extrasUI(); spotsUI(); plantUI(); dress(); solarUI(); drawSky(); setHour(S.hour); facts(); }
 
 /* small portraits of each plant, drawn once with the same renderer */
 function portraits() {
   const s = 152, rt = new THREE.WebGLRenderTarget(s, s, { samples: 4 }), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1, .1, 200), buf = new Uint8Array(s * s * 4), lut = Uint8ClampedArray.from({ length: 256 }, (_, i) => { const v = i / 255; return 255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055); });
   const d = new THREE.DirectionalLight(0xfff0dc, 3); d.position.set(-3, 5, 5); sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a698, 2), d);
-  for (const t in PLANTS) { const p = PLANTS[t], m = new THREE.Mesh(field.geo[t], MAT.leaf), r = Math.max(p.h, p.w * 1.05) * .56; sc.add(m); cam.position.set(r * 1.9, p.h * .5 + r * 1.1, r * 5.1); cam.lookAt(0, p.h * .48, 0); renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, s, s, buf); sc.remove(m);
+  for (const t in ITEMS) { const p = ITEMS[t], m = new THREE.Mesh(field.geo[t], MAT.leaf), r = Math.max(p.h, p.w * 1.05) * .56; sc.add(m); cam.position.set(r * 1.9, p.h * .5 + r * 1.1, r * 5.1); cam.lookAt(0, p.h * .48, 0); renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, s, s, buf); sc.remove(m);
     const [c, g] = canvas(s), im = g.createImageData(s, s); for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { const i = ((s - 1 - y) * s + x) * 4, o = (y * s + x) * 4, a = buf[i + 3]; if (a) { for (let k = 0; k < 3; k++) im.data[o + k] = lut[Math.min(255, Math.round(buf[i + k] * 255 / a))]; im.data[o + 3] = a; } } g.putImageData(im, 0, 0); thumbs[t] = c.toDataURL(); }
   renderer.setRenderTarget(null); rt.dispose();
 }
@@ -1532,20 +1755,23 @@ $('views').onclick = e => { const b = e.target.closest('button'); if (b) look(b.
 $('hour').oninput = e => { play(false); clockFly = null; setHour(+e.target.value, true); }; $('hour').onchange = () => setHour(S.hour);
 $('marks').onclick = e => { const b = e.target.closest('button'); if (b) goTo(+b.dataset.h); };
 $('play').onclick = () => play(!playing);
-$('seasons').onchange = e => { S.season = e.target.value; drawSky(); setHour(S.hour); };
+$('seasons').onchange = e => { S.season = e.target.value; drawSky(); setHour(S.hour); charge(); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.id.slice(4)); };
 $('tabs').onkeydown = e => { const k = ['gazebo', 'plants', 'extras'], d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const t = k[(k.indexOf(tab) + d + 3) % 3]; showTab(t); $('tab-' + t).focus(); } };
 $('spots').onchange = e => { const s = SPOTS.find(s => s.id === e.target.value); sendGazebo(s, s.id); $('spot-' + s.id).focus(); };
 $('hand').onclick = () => { select({ kind: 'gazebo' }); if (innerWidth >= 960) canvas3.focus({ preventScroll: true }); }; $('turn').onclick = spin;
 $('ruler').onchange = e => { S.ruler = e.target.checked; rulers(); save(); invalidate(); };
-$('palette').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; if (e.detail === 0) { const p = freeSpot(t); if (p) { addPlant(p); select({ kind: 'plant', i: S.plants.length - 1 }); } return; } pickUp(placing === t ? null : t); };
+$('palette').onclick = $('addlamp').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; if (e.detail === 0) { const p = freeSpot(t); if (p) select({ kind: 'plant', i: addPlant(p) }); return; } pickUp(placing === t ? null : t); };
 $('tip').onclick = e => { if (e.target.closest('button')) placing ? pickUp(null) : select(null); };
 $('pill').onclick = e => { const a = e.target.closest('button')?.dataset.do; if (a) ({ turn: turnSel, copy: copySel, drop: dropSel, done: () => select(null) })[a](); };
-$('undo').onclick = undo;
+$('undo').onclick = $('undo2').onclick = undo;
+$('solar').onchange = e => { S.solar.on = e.target.checked; if (placing) pickUp(null); select(null); plantsChanged(true); };
+$('gaps').onchange = e => { remember(); select(null); S.solar.gap = +e.target.value; plantsChanged(true); };
+$('stand').onchange = e => { remember(); select(null); S.solar.pot = e.target.value === 'pot'; S.solar.gap ||= 6; plantsChanged(true); };
 $('fill').onclick = () => { remember(); const seq = ['hedge', 'cypress', 'hedge', 'bloom', 'hedge', 'olive']; let miss = 0; for (let i = 0; i < 90 && miss < seq.length; i++) { const p = freeSpot(seq[i % seq.length], true); if (p) { S.plants.push(p); placed.push(p); miss = 0; } else miss++; } select(null); plantsChanged(true); };
 $('pots').onclick = () => { remember(); select(null); S.plants = S.plants.some(p => p.g) ? S.plants.filter(p => !p.g) : [...S.plants, ...gazeboPots()]; plantsChanged(true); };
-$('clear').onclick = () => { remember(); select(null); S.plants = []; plantsChanged(true); };
-$('replant').onclick = () => { remember(); select(null); S.plants = defaultPlanting(); plantsChanged(true); };
+$('clear').onclick = () => { remember(); select(null); S.plants = S.plants.filter(isLamp); plantsChanged(true); };
+$('replant').onclick = () => { remember(); select(null); S.plants = [...defaultPlanting(), ...S.plants.filter(isLamp)]; plantsChanged(true); };
 $('mode').onchange = e => { S.lights.mode = e.target.value; glow(); save(); invalidate(); };
 for (const k of ['string', 'pend']) $(k).onchange = e => { S.lights[k] = e.target.checked; glow(); save(); invalidate(); };
 $('level').oninput = e => { S.lights.level = +e.target.value; glow(); save(); invalidate(); };
