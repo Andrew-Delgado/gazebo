@@ -227,6 +227,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
    <div class="group">
     <div class="row"><h2 id="count"></h2><button class="btn undo" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo</button></div>
     <p class="small">Every plant is artificial and sized from ones on sale now. Pick a plant, then a spot in the yard. To move or remove one that’s already there, click it first.</p>
+    <ul id="treenotes" class="notes"></ul>
    </div>
    <div class="group">
     <h2>Plant the whole fence</h2>
@@ -1135,9 +1136,25 @@ function buildFurniture() {
       clear is how far the leaves start above the ground, where they do;
       room marks planters with space for a light in front of the leaves;
       wall marks greenery that hangs on the fence and takes no floor space.
+      big marks the tall trees: a wide crown needs open air around it, and
+      low plants fit underneath. Their h is the tree standing in its planter.
       The newer ones are modelled on photos of artificial plants for sale.
    ===================================================================== */
 const PLANTS = {
+  cherry: { name: 'Cherry blossom tree', kind: 'big tree', big: true, w: 10, d: 10, h: 11.3, pot: [2.5, 2.5, 2.25], clear: 4.7, room: true },
+  redmaple: { name: 'Big red maple', kind: 'big tree', big: true, w: 8.2, d: 8.2, h: 11.1, pot: [2.5, 2.5, 2.25], clear: 4.8, room: true },
+  ginkgo: { name: 'Golden ginkgo', kind: 'big tree', big: true, w: 10.2, d: 10.2, h: 11.3, pot: [2.5, 2.5, 2.25], clear: 5.1, room: true },
+  bigolive: { name: 'Big olive tree', kind: 'big tree', big: true, w: 7.2, d: 7.2, h: 11.5, pot: [2.5, 2.5, 2.25], clear: 4.2, room: true },
+  shade: { name: 'Giant shade tree', kind: 'big tree', big: true, w: 12, d: 12, h: 14.3, pot: [3, 3, 2.4], clear: 6, room: true },
+  acacia: { name: 'Acacia tree', kind: 'big tree', big: true, w: 9, d: 9, h: 12.8, pot: [2.5, 2.5, 2.25], clear: 5.4, room: true },
+  coconut: { name: 'Coconut palm', kind: 'big palm', big: true, w: 8.4, d: 8.4, h: 14.3, pot: [2.5, 2.5, 2.25], clear: 8.6, room: true },
+  date: { name: 'Date palm', kind: 'big palm', big: true, w: 9.5, d: 9.5, h: 12.7, pot: [2.5, 2.5, 2.25], clear: 6, room: true },
+  bigareca: { name: 'Giant areca palm', kind: 'big palm', big: true, w: 5.6, d: 5.6, h: 12.1, pot: [2, 2, 1.5], clear: 3.1, room: true },
+  bigpalm: { name: 'Big double palm', kind: 'big palm', big: true, w: 4.2, d: 4.2, h: 10.4, pot: [2, 2, 1.5], clear: 5.6, room: true },
+  bigcedar: { name: 'Giant cedar column', kind: 'big tree', big: true, w: 2.1, d: 2.1, h: 12.5, pot: [2, 2, 1.5] },
+  bigcypress: { name: 'Giant cypress', kind: 'big tree', big: true, w: 2.8, d: 2.8, h: 12.6, pot: [2, 2, 1.5] },
+  tallolive: { name: 'Tall olive tree', kind: 'big tree', big: true, w: 2.9, d: 2.9, h: 8.3, pot: [1.7, 1.7, 1.08], clear: 4.6, room: true },
+  bigspiral: { name: 'Tall spiral tree', kind: 'big topiary', big: true, w: 2, d: 2, h: 9.4, pot: [2, 2, 1.5] },
   ficus: { name: 'Ficus tree', kind: 'tree', w: 3.3, d: 3.3, h: 7, pot: [1.7, 1.7, 1.04], clear: 3.8, room: true },
   olive: { name: 'Olive tree', kind: 'tree', w: 2.5, d: 2.5, h: 6.3, pot: [1.74, 1.74, 1.08], clear: 3.9, room: true },
   maple: { name: 'Red Japanese maple', kind: 'tree', w: 4, d: 4, h: 6.1, pot: [1.83, 1.83, 1.04], clear: 3.3, room: true },
@@ -1173,7 +1190,9 @@ const PLANTS = {
   lavender: { name: 'Lavender box', kind: 'flower', w: 2.6, d: 1.3, h: 2.2, pot: [2.56, 1.03, .85] },
   fern: { name: 'Boston fern', proper: true, kind: 'flower', w: 2.9, d: 2.9, h: 2.5, pot: [1.27, 1.27, .95] },
 };
-const PLANTKINDS = { tree: 'Trees', palm: 'Palms & tropical', hedge: 'Hedges & screens', topiary: 'Topiary', desert: 'Desert & grass', flower: 'Flowers' };
+const PLANTKINDS = { big: 'Big trees', tree: 'Trees', palm: 'Palms & tropical', hedge: 'Hedges & screens', topiary: 'Topiary', desert: 'Desert & grass', flower: 'Flowers' };
+/* a big tree is clicked, and gives shade, by its planter, its trunk and a crown in two steps, so the space beside the trunk stays open */
+for (const d of Object.values(PLANTS)) if (d.big && d.clear) { const a = d.pot[0] / 2, b = d.w * .46, c = d.w * .3, y = lerp(d.clear, d.h, .55); d.hit = [[-a, 0, -a, a, d.pot[2] + .3, a], [-.45, 0, -.45, .45, d.clear, .45], [-b, d.clear, -b, b, y, b], [-c, y, -c, c, d.h, c]]; }
 const potRound = (f, r, h, hex) => f.solid(new THREE.LatheGeometry([[0, 0], [r * .72, 0], [r * .8, .04], [r, h * .86], [r * 1.06, h * .88], [r * 1.06, h], [r * .92, h], [r * .88, h * .9], [0, h * .88]].map(p => new THREE.Vector2(...p)), 22), hex, .05).solid(new THREE.CircleGeometry(r * .9, 18).rotateX(-Math.PI / 2).translate(0, h * .9, 0), 0x3a3029, .4);
 const potBox = (f, w, h, d, hex) => { f.solid(new THREE.BoxGeometry(w, h, d).translate(0, h / 2, 0), hex, .05).solid(new THREE.BoxGeometry(w + .08, .09, d + .08).translate(0, h, 0), hex, .05); return f.solid(new THREE.BoxGeometry(w - .12, .02, d - .12).translate(0, h + .05, 0), 0x3a3029, .4); };
 /* tall square planter, narrower at the foot */
@@ -1198,7 +1217,101 @@ const leafWall = (f, w, h, y0, n, size, aspect, cols, hang, tone = () => 1) => {
   for (let i = 0; i < n; i++) { const x = (r() - .5) * w, y = r() * h, k = r(); o.set(x, y0 + y, lerp(-.09, .09, k)); d.set((r() - .5) * 1.5, (r() - .5) * 1.1 - hang, .3 + r() * .6).normalize(); ax.set(r() - .5, r() - .5, r() * .3).cross(d).normalize(); s.set((r() - .5) * .8, .3 + r() * .3, 1).normalize(); c.set(cols[(r() * cols.length) | 0]).multiplyScalar(lerp(.62, 1.1, k) * (.86 + r() * .28) * tone(x, y)); f.leaf(o, d, ax, size * (.75 + r() * .5), size * aspect, s, c); }
   return f;
 };
+/* where the leaf clumps of a big crown sit: evenly over a dome R wide and `up` high above its widest level y, plus the first `low` of the half below, which hangs `down` */
+const clumps = (f, n, R, up, y, low, down) => Array.from({ length: n }, (_, i) => { const v = 1 - (i + .5) / n * (1 + low), q = Math.sqrt(1 - v * v) * R * (.93 + f.r() * .12), a = i * 2.4 + f.r() * .3; return V3(Math.cos(a) * q, y + v * (v > 0 ? up : down) + (f.r() - .5) * .3, Math.sin(a) * q); });
+/* a limb from the fork of a trunk out to one clump */
+const bough = (f, a, b, r, hex) => f.stem([a, V3(lerp(a.x, b.x, .42), lerp(a.y, b.y, .55), lerp(a.z, b.z, .42)), b], r, r * .25, hex, .25, 5);
+/* slim palms of different heights in one pot [x, z, trunk height, fronds, frond length, twist] */
+const twinPalm = (f, list, y0 = 1) => {
+  const r = f.r;
+  for (const [x, z, H, n, L, s] of list) {
+    const top = V3(x * 2.2, H, z * 2.2); f.stem([V3(x, y0, z), V3(x * 1.1, H * .4, z * 1.1), V3(x * 1.5, H * .72, z * 1.5), top], .1, .08, 0x806d58, .4, 8); for (let i = 0; i < 30; i++) { const a = r() * 6.28, y = H - .1 - r() * .8; f.leaf(V3(top.x * .98 + Math.cos(a) * .1, y, top.z + Math.sin(a) * .1), V3(Math.cos(a) * .35, .94, Math.sin(a) * .35), V3(-Math.sin(a), 0, Math.cos(a)), .42, .16, V3(Math.cos(a), .2, Math.sin(a)), new THREE.Color(0x8d7a5e).multiplyScalar(.7 + r() * .5)); }
+    for (let i = 0; i < n; i++) { const u = i / (n - 1); f.frond(top, i * 2.4 + s + r() * .2, lerp(1.4, .02, u), L * lerp(.86, 1.05, r()), lerp(1.3, 1.3, u), { pairs: 24, leafL: .72, leafW: .068, hang: .34, cols: [0x4c7d35, 0x5f9440, 0x3c692c, 0x74a64c], stem: 0x8fa04c }); }
+  } return f;
+};
 const BUILD = {
+  /* big trees: crowns and trunks follow the photos of the ones for sale. Each crown has a few large dark leaves inside, so it is not see-through */
+  cherry() {
+    const f = new Foliage(140), bark = 0x55433a, pink = [0xf0adbd, 0xf7ccd6, 0xe893aa, 0xfbe1e6, 0xdf7d99], fork = V3(.05, 4.7, 0); potRound(f, 1.18, 2.5, POT.charcoal);
+    f.stem([V3(0, 2, 0), V3(.12, 2.9, .05), V3(-.06, 3.8, -.03), fork], .3, .21, bark, .3, 9); f.blob(0, 7.2, 0, 2.7, 2.1, 2.7, 150, .8, [0xcf8598, 0xdc98aa, 0xc27489], { aspect: .6, inner: .3 });
+    for (const c of clumps(f, 28, 3.8, 4.25, 6, .24, .85)) { bough(f, fork, c, .1, bark); f.blob(c.x, c.y, c.z, 1.15, .85, 1.15, 185, .25, pink, { aspect: .86, inner: .3, up: .05, spread: 1.1 }); }
+    return f.geometry();
+  },
+  redmaple() {
+    const f = new Foliage(141), bark = 0x5a4a40, fork = V3(.28, 4.75, .05), red = [0xc7361f, 0xb52a1c, 0xd8461f, 0x9c2419, 0xe0602a], gold = [0xe0702c, 0xd8501f, 0xe98a35, 0xc7361f]; potRound(f, 1.18, 2.5, POT.slate);
+    f.stem([V3(0, 2, 0), V3(.02, 2.7, 0), V3(-.24, 3.4, .04), V3(-.12, 4, .02), fork], .27, .17, bark, .3, 9); f.blob(.1, 7.2, 0, 2, 1.8, 2, 110, .75, [0x8f2415, 0x7d1d12, 0xa5321a], { aspect: .6, inner: .3 });
+    for (const c of clumps(f, 25, 3.05, 4.35, 6.1, .3, 1)) { bough(f, fork, c, .085, bark); f.blob(c.x, c.y, c.z, 1.02, .62, 1.02, 150, .3, c.x + c.z * .5 < -1.4 || c.x > 2.3 ? gold : red, { aspect: .82, inner: .25, up: -.05, spread: 1.15 }); }
+    return f.geometry();
+  },
+  ginkgo() {
+    const f = new Foliage(142), bark = 0x6f4f3a, fork = V3(0, 5.9, 0), gold = [0xf2b71d, 0xf7c936, 0xe3a014, 0xfbdb62, 0xdb9210]; potRound(f, 1.18, 2.5, POT.stone);
+    f.stem([V3(0, 2, 0), V3(.03, 3.4, 0), V3(-.02, 4.8, .02), fork], .33, .23, bark, .35, 11); f.blob(0, 7.5, 0, 2.9, 1.5, 2.9, 150, .8, [0xc78a0e, 0xd6990f, 0xb87c0c], { aspect: .65, inner: .3 });
+    for (const c of clumps(f, 30, 4, 4.05, 6.4, .1, .5)) { bough(f, fork, c, .1, bark); f.blob(c.x, c.y, c.z, 1.08, .74, 1.08, 150, .31, gold, { aspect: .95, inner: .3, up: -.1, spread: 1 }); }
+    return f.geometry();
+  },
+  bigolive() {
+    const f = new Foliage(143), bark = 0x7a6455, fork = V3(0, 5.1, 0), cols = [0x55673f, 0x687a4e, 0x445635, 0x81906a]; potRound(f, 1.18, 2.5, POT.stone);
+    for (const s of [1, -1]) f.stem([V3(s * .16, 2, 0), V3(s * .1, 2.9, s * .13), V3(s * -.1, 3.8, s * .06), V3(s * -.05, 4.5, s * -.09), V3(s * .16, 5.2, s * -.05)], .19, .13, bark, .3, 8); f.blob(0, 7.2, 0, 2.1, 2.5, 2.1, 260, .85, [0x36452b, 0x415234, 0x2f3d26], { aspect: .5, inner: .3 });
+    for (const c of clumps(f, 27, 2.45, 3.75, 6.7, .74, 1.75)) { bough(f, fork, c, .075, bark); f.blob(c.x, c.y, c.z, .95, .88, .95, 195, .35, cols, { aspect: .27, inner: .3, up: .12, spread: 1 }); }
+    return f.geometry();
+  },
+  shade() {
+    const f = new Foliage(144), bark = 0x8b8378, fork = V3(0, 5.6, 0), cols = [0x4b7f31, 0x5f963c, 0x3d6b29, 0x7bae4e]; potRound(f, 1.415, 2.67, POT.charcoal);
+    for (let i = 0; i < 5; i++) { const a = i * 1.257, x = Math.cos(a), z = Math.sin(a); f.stem([V3(x * .22, 2.1, z * .22), V3(x * .17, 3.6, z * .17), V3(x * .24, 4.9, z * .24), V3(x * .62, 6, z * .62)], .2, .13, bark, .3, 8); } f.blob(0, 9, 0, 3.6, 2.9, 3.6, 270, 1, [0x2c4d1e, 0x355b25, 0x264319], { aspect: .55, inner: .35 });
+    for (const c of clumps(f, 34, 4.55, 5.5, 7.75, .2, 1.1)) { bough(f, fork, c, .13, bark); f.blob(c.x, c.y, c.z, 1.4, 1, 1.4, 165, .38, cols, { aspect: .46, inner: .35, up: -.12, spread: .95 }); }
+    return f.geometry();
+  },
+  acacia() {
+    const f = new Foliage(145), r = f.r, bark = 0x7d5643, cols = [0x4f6d37, 0x628244, 0x3f592c, 0x789656], fork = V3(.05, 5.2, 0); potRound(f, 1.18, 2.5, POT.slate); f.stem([V3(0, 2, 0), V3(-.04, 3.2, 0), V3(.02, 4.3, 0), fork], .32, .2, bark, .3, 9);
+    /* feathery leaves arching out of loose sprays, with some sky between them, and one low branch on either side */
+    const sprays = clumps(f, 22, 3, 5.2, 7.2, .1, .6).map(p => [p, lerp(1.55, 1.2, clamp((p.y - 7) / 5, 0, 1))]); sprays.push([V3(-3.2, 6.1, .5), 1.3], [V3(3.15, 5.9, -.7), 1.3], [V3(0, 8.8, 0), 1.9]);
+    for (const [p, R] of sprays) { bough(f, fork, p, .075, bark); for (let i = 0; i < 12; i++) f.frond(p, i * 2.4 + r() * .5, lerp(.95, -.35, (i + r()) / 12), R * lerp(.85, 1.12, r()), lerp(.8, 1.2, r()), { pairs: 8, leafL: .62, leafW: .16, hang: .55, cols, stem: 0x5f6b3a }); }
+    return f.geometry();
+  },
+  coconut() {
+    const f = new Foliage(146), r = f.r, lathe = (pts, hex, jit) => f.solid(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), 16), hex, jit); potRound(f, 1.18, 2.5, POT.white);
+    { const pts = []; for (let i = 0; i <= 44; i++) { const t = i / 44, q = lerp(.42, .28, t) + .07 * Math.sin(Math.PI * Math.min(1, t * 1.25)); pts.push([q * (i % 2 ? .955 : 1), lerp(1.9, 8.9, t)]); } lathe(pts, 0x968c80, .16); }
+    lathe([[.27, 8.85], [.33, 9], [.32, 9.6], [.22, 10.6], [.12, 11.1]], 0x4f8a3c, .1);
+    for (let i = 0; i < 5; i++) { const a = i * 1.257 + .4; f.solid(new THREE.SphereGeometry(.21, 10, 8).scale(1, 1.2, 1).translate(Math.cos(a) * .44, 10 - (i % 2) * .16, Math.sin(a) * .44), i % 2 ? 0x8a5a34 : 0x6f8a3c, .12); }
+    for (let i = 0; i < 18; i++) { const u = i / 17; f.frond(V3(Math.cos(i * 2.4) * .1, 10.85, Math.sin(i * 2.4) * .1), i * 2.4 + r() * .2, lerp(1.4, .12, u), lerp(4.1, 4.5, r()), lerp(1.05, 1.35, u), { pairs: 30, leafL: 1.3, leafW: .11, hang: .5, cols: [0x3c6f3a, 0x4c8445, 0x315c31, 0x5f9650], stem: 0x86a052 }); }
+    return f.geometry();
+  },
+  date() {
+    const f = new Foliage(147), r = f.r, c = new THREE.Color(); potRound(f, 1.18, 2.5, POT.clay); f.solid(new THREE.CylinderGeometry(.36, .4, 6.6, 12).translate(0, 5.2, 0), 0x6b4a2f, .4);
+    /* the stubs of old fronds, in the diamond pattern of the real trunk */
+    for (let j = 0; j < 24; j++) for (let i = 0; i < 10; i++) { const a = (i + (j % 2) / 2) * .6283, y = 2.1 + j * .265, v = V3(Math.cos(a), 0, Math.sin(a)); f.leaf(V3(v.x * .37, y, v.z * .37), V3(v.x * .5, .87, v.z * .5), V3(-v.z, 0, v.x), .4, .25, V3(v.x, .25, v.z).normalize(), c.set(j % 3 ? 0x8a6540 : 0x9c7850).multiplyScalar(.75 + r() * .45)); }
+    for (let i = 0; i < 36; i++) { const u = i / 35; f.frond(V3(Math.cos(i * 2.4) * .16, 8.6 - u * .25, Math.sin(i * 2.4) * .16), i * 2.4 + r() * .2, lerp(1.48, -.05, Math.pow(u, .9)), lerp(4.6, 5, r()), lerp(.85, 1.1, u), { pairs: 27, leafL: .92, leafW: .075, hang: .22, cols: [0x3f7239, 0x518845, 0x335e30, 0x679c55], stem: 0x9aa55c }); }
+    return f.geometry();
+  },
+  bigareca() {
+    const f = new Foliage(148), r = f.r; potRound(f, .943, 1.67, POT.white);
+    /* canes of every height, so there are fronds from knee height to the top [angle, distance from the middle, height, fronds, frond length] */
+    for (const [a, q, H, n, L] of [[.3, .1, 9.7, 9, 3], [2.4, .2, 8.8, 7, 2.75], [4.4, .22, 7.9, 7, 2.7], [1.3, .26, 7, 7, 2.65], [3.4, .28, 6.1, 7, 2.6], [5.5, .28, 5.2, 7, 2.55], [.8, .32, 4.3, 6, 2.4], [2.9, .32, 3.6, 6, 2.3]]) {
+      const x = Math.cos(a), z = Math.sin(a), top = V3(x * q * 1.9, H, z * q * 1.9); f.stem([V3(x * q, 1.45, z * q), V3(x * q * 1.25, H * .5, z * q * 1.25), top], .075, .05, 0x8f9444, .3, 7);
+      for (let i = 0; i < n; i++) { const u = i / (n - 1); f.frond(top, a + i * 2.4 + r() * .3, lerp(H > 9 ? 1.5 : 1.25, .5, u), L * lerp(.92, 1.06, r()), lerp(1.1, 1.5, u), { pairs: 19, leafL: .85, leafW: .09, hang: .36, cols: [0x47803a, 0x5a9642, 0x3a6c2f, 0x72a84c], stem: 0xa9ab4c }); }
+    } return f.geometry();
+  },
+  bigpalm() { const f = new Foliage(149); potRound(f, .943, 1.67, POT.stone); return twinPalm(f, [[.1, .05, 9, 25, 2.1, 0], [-.15, -.06, 6.9, 23, 2, 1.1]], 1.45).geometry(); },
+  bigcedar() {
+    const f = new Foliage(150), H = 10.75, y0 = 1.45; potRound(f, .943, 1.67, POT.charcoal); f.solid(new THREE.CylinderGeometry(.03, .56, H * .95, 10).translate(0, y0 + H * .475, 0), 0x172a18);
+    return coat(f, 3000, H, y0, t => .76 * Math.pow(Math.min(1, t * 9 + .5), .5) * (1 - .3 * t) * Math.pow(clamp((1 - t) / .24, 0, 1), .7) + .015, [0x2f5531, 0x3b6639, 0x274829, 0x4b7842], { out: .42, len: .27, vary: .18, wid: .125, deep: .22, bias: .92 }).geometry();
+  },
+  bigcypress() {
+    const f = new Foliage(151), H = 10.6, y0 = 1.75; potRound(f, .943, 1.67, POT.stone); f.stem([V3(0, 1.4, 0), V3(0, 2.3, 0)], .14, .11, 0x5a4636, .3, 8); f.solid(new THREE.SphereGeometry(1, 12, 14).scale(.95, H * .46, .95).translate(0, y0 + H * .46, 0), 0x24401b);
+    return coat(f, 3500, H, y0, t => 1.2 * Math.pow(Math.sin(Math.PI * Math.min(.999, .05 + .95 * Math.pow(t, .8))), .72) * Math.pow(clamp((1 - t) / .16, 0, 1), .45) + .02, [0x47752e, 0x588a38, 0x386326, 0x6d9f47], { out: .55, len: .26, vary: .16, wid: .125, deep: .16, bias: .95, loose: 1.9 }).geometry();
+  },
+  tallolive() {
+    const f = new Foliage(152), cols = [0x6b7a4b, 0x84925f, 0x57663d, 0x9aa577], fork = V3(0, 4.5, 0); potRound(f, .8, 1.2, POT.white);
+    for (const [x, z] of [[.12, .05], [-.12, .06], [0, -.13]]) f.stem([V3(x, 1, z), V3(x * 1.4 + .05, 2.4, z * 1.4), V3(x * .8, 3.7, z), V3(x * 2.4, 4.9, z * 2.4)], .062, .042, 0x7c6b59, .3, 6); f.blob(0, 6, 0, .7, 1.4, .7, 55, .5, [0x4d5a38, 0x5a6843], { aspect: .45, inner: .3 });
+    for (const c of clumps(f, 14, .78, 2.8, 5.1, .5, .8)) { bough(f, fork, c, .04, 0x7c6b59); f.blob(c.x, c.y, c.z, .55, .52, .55, 130, .27, cols, { aspect: .26, inner: .3, up: .15 }); } return f.geometry();
+  },
+  bigspiral() {
+    /* one thick rope of leaves that winds upward and gets thinner */
+    const f = new Foliage(153), at = t => { const a = t * 6.283 * 4.6, q = lerp(.27, .1, t); return V3(Math.cos(a) * q, 1.75 + t * 7.35, Math.sin(a) * q); }, fat = t => lerp(.38, .19, t); potRound(f, .943, 1.67, POT.slate); f.stem([V3(0, 1.4, 0), V3(0, 1.8, 0)], .1, .1, 0x5a4636, .3, 6);
+    for (let i = 0; i < 60; i++) f.limb(at(i / 60), at((i + 1) / 60), fat(i / 60) * .72, fat((i + 1) / 60) * .72, 0x1f3a1d, .1, 7);
+    for (let i = 0; i < 116; i++) { const t = i / 115, p = at(t), R = fat(t); f.blob(p.x, p.y, p.z, R, R * .85, R, 27, .17, [0x2f5a2c, 0x3d6b34, 0x274b25, 0x4d7c3e], { aspect: .36, inner: .72, up: .45 }); } return f.geometry();
+  },
+
   hedge() { const f = new Foliage(101); potBox(f, 3.1, .92, 1.02, POT.charcoal); return hedgeBox(f, 3.1, 2.9, .98, .95, 62).geometry(); },
   privacy() { const f = new Foliage(120); potBox(f, 3.3, .92, 1.02, POT.charcoal); return hedgeBox(f, 3.3, 5.1, .98, .95, 52).geometry(); },
   cypress() {
@@ -1261,11 +1374,7 @@ const BUILD = {
     for (const [x, y, z, R, n] of [[0, 3.75, 0, .76, 440], [.5, 2.6, .24, .46, 200], [-.5, 2.85, -.18, .42, 170]]) { f.limb(V3(0, y - R * 1.1, 0), V3(x * .8, y - R * .4, z * .8), .04, .025, 0x8f8069, .3, 5); f.solid(new THREE.SphereGeometry(R * .84, 12, 8).translate(x, y, z), 0x2c4a22); f.blob(x, y, z, R, R * .92, R, n, .2, [0x44702f, 0x588a3b, 0x365c28], { aspect: .6, inner: .8 }); f.blob(x, y, z, R * 1.05, R * .97, R * 1.05, n * .8 | 0, .17, [0xd8336a, 0xe85a86, 0xc22458, 0xf088a6], { aspect: .95, inner: .9, spread: .9 }); } return f.geometry();
   },
   robellini() {
-    const f = new Foliage(116), r = f.r; potRound(f, .8, 1.15, POT.stone);
-    for (const [x, z, H, n, L, s] of [[.14, .05, 6.3, 19, 2.6, 0], [-.2, -.08, 4.4, 16, 2.2, 1.1]]) {
-      const top = V3(x * 2.2, H, z * 2.2); f.stem([V3(x, 1, z), V3(x * 1.1, H * .4, z * 1.1), V3(x * 1.5, H * .72, z * 1.5), top], .1, .08, 0x806d58, .4, 8); for (let i = 0; i < 30; i++) { const a = r() * 6.28, y = H - .1 - r() * .8; f.leaf(V3(top.x * .98 + Math.cos(a) * .1, y, top.z + Math.sin(a) * .1), V3(Math.cos(a) * .35, .94, Math.sin(a) * .35), V3(-Math.sin(a), 0, Math.cos(a)), .42, .16, V3(Math.cos(a), .2, Math.sin(a)), new THREE.Color(0x8d7a5e).multiplyScalar(.7 + r() * .5)); }
-      for (let i = 0; i < n; i++) { const u = i / (n - 1); f.frond(top, i * 2.4 + s + r() * .2, lerp(1.4, .02, u), L * lerp(.86, 1.05, r()), lerp(1.3, 1.3, u), { pairs: 24, leafL: .72, leafW: .068, hang: .34, cols: [0x4c7d35, 0x5f9440, 0x3c692c, 0x74a64c], stem: 0x8fa04c }); }
-    } return f.geometry();
+    const f = new Foliage(116); potRound(f, .8, 1.15, POT.stone); return twinPalm(f, [[.14, .05, 6.3, 19, 2.6, 0], [-.2, -.08, 4.4, 16, 2.2, 1.1]]).geometry();
   },
   fan() {
     const f = new Foliage(117), r = f.r; potRound(f, .74, 1.1, POT.black); f.solid(new THREE.CylinderGeometry(.13, .2, .8, 9).translate(0, 1.35, 0), 0x6f5d4b, .4); for (let i = 0; i < 40; i++) { const a = r() * 6.28, y = 1 + r() * .65; f.leaf(V3(Math.cos(a) * .15, y, Math.sin(a) * .15), V3(Math.cos(a) * .5, .86, Math.sin(a) * .5), V3(-Math.sin(a), 0, Math.cos(a)), .3, .14, V3(Math.cos(a), .2, Math.sin(a)), new THREE.Color(0x7c6852).multiplyScalar(.7 + r() * .5)); }
@@ -1358,9 +1467,13 @@ function defaultPlanting() {
   lay(left, ['palm', 'hedge', 'cypress', 'bloom', 'cypress', 'hedge', 'ball'], 7.6, .5);
   return out;
 }
-/* Whole-fence looks. Each fence repeats its own list from end to end; hang covers the fence itself */
+/* Whole-fence looks. Each fence repeats its own list from end to end; hang covers the fence itself. tall lists the big trees out in the
+   yard and where each would like to stand [plant, x, z], and swap the smaller plants to use where one from the list would hit a crown or the roof */
 const STYLES = {
   first: { name: 'First planting', note: 'Boxwood, cypress, olive and bamboo', show: ['hedge', 'cypress', 'olive'] },
+  grove: { name: 'Big shade trees', note: 'Giant shade tree, cherry, red maple and ginkgo above hedges and flowers', show: ['redmaple', 'shade', 'cherry'], tall: [['shade', -31.4, 25.4], ['cherry', 10.4, 26.4], ['redmaple', -33.2, 12.2], ['ginkgo', 10.9, 11.4]], back: ['hedge', 'hydrangea', 'hedge', 'azalea', 'lavender', 'hedge', 'tallolive', 'hedge', 'geranium', 'azalea'], right: ['hedge', 'hydrangea', 'azalea', 'lavender', 'hedge', 'geranium'], left: ['hydrangea', 'hedge', 'azalea', 'lavender', 'hedge', 'geranium'], swap: ['azalea', 'hydrangea', 'geranium'] },
+  resort: { name: 'Palm resort', note: 'Coconut, date and areca palms over tropical plants', show: ['date', 'coconut', 'bigareca'], tall: [['coconut', -33.2, 27.1], ['date', 10.7, 26.6], ['coconut', 11.5, 11.2], ['date', -32.6, 12.6]], back: ['bigpalm', 'monstera', 'bop', 'bigareca', 'fern', 'sago', 'bigpalm', 'bop', 'monstera', 'fern'], right: ['monstera', 'bigpalm', 'fern', 'bop', 'sago'], left: ['fern', 'monstera', 'bigpalm', 'sago', 'bop'], swap: ['bop', 'monstera', 'fern', 'snake'] },
+  screen: { name: 'Tall green screen', note: '12 ft cedar columns, tall olives and hedges', show: ['bigcedar', 'tallolive', 'bigcedar'], back: ['bigcedar', 'hedge', 'bigcedar', 'tallolive', 'bigcedar', 'hedge', 'bigcedar', 'bigspiral'], right: ['bigcedar', 'hedge', 'bigcedar', 'tallolive'], left: ['bigcedar', 'tallolive', 'bigcedar', 'hedge'], swap: ['cypress', 'ball'] },
   trees: { name: 'Trees and color', note: 'Ficus, red maple, lemon and flowers', show: ['ficus', 'maple', 'lemon'], back: ['ficus', 'hedge', 'maple', 'geranium', 'lemon', 'hedge', 'cedar', 'azalea', 'ficus', 'hydrangea', 'olive', 'hedge'], right: ['maple', 'hedge', 'cedar', 'azalea', 'lemon', 'geranium'], left: ['ficus', 'hydrangea', 'lemon', 'hedge', 'cedar', 'azalea'] },
   med: { name: 'Mediterranean', note: 'Olive, cypress, lemon and lavender', show: ['olive', 'cypress', 'lavender'], back: ['cypress', 'olive', 'lavender', 'cypress', 'lemon', 'bloom', 'cypress', 'olive', 'lavender', 'cypress', 'ball', 'bloom'], right: ['cypress', 'lavender', 'olive', 'cypress', 'bloom', 'lemon'], left: ['cypress', 'lemon', 'lavender', 'cypress', 'olive', 'bloom'] },
   tropic: { name: 'Tropical', note: 'Palms, banana and bird of paradise', show: ['robellini', 'banana', 'bop'], back: ['robellini', 'fern', 'bop', 'palm', 'monstera', 'banana', 'sago', 'fan', 'bop', 'fern', 'palm', 'plumeria'], right: ['bop', 'palm', 'monstera', 'plumeria', 'fern'], left: ['fan', 'monstera', 'bop', 'palm', 'fern'] },
@@ -1374,18 +1487,23 @@ const stretches = run => { const l = []; let a = run.a; for (const [p, q] of run
 function hang(t, side) {
   const out = [], w = PLANTS[t].w; for (const run of fenceRuns()) { if (side && run.side !== side) continue; const a = run.side === 'back' ? run.a : run.a - (run.side === 'left' ? .6 : 0), b = run.b + 1, n = Math.floor((b - a) / w); for (let i = 0; i < n; i++) stand(run, (a + b) / 2 + (i - (n - 1) / 2) * w, t, out); } return out;
 }
-function plantStyle(id) {
-  if (id === 'first') return defaultPlanting(); const st = STYLES[id], out = [], gap = .3;
+/* avoid is what stays in the yard. The big trees are placed first, and the rows then fill in around them */
+function plantStyle(id, avoid = []) {
+  if (id === 'first') return defaultPlanting(); const st = STYLES[id], out = [], gap = .3, tall = [];
+  for (const [t, x, z] of st.tall ?? []) { const p = settle(t, x, z, [...avoid, ...tall]); if (p) tall.push(p); }
+  const fits = p => !tall.some(q => touching(p, q)) && (PLANTS[p.t].h < GZ.eave || crownGap(p) > .3);
+  /* one plant of a row, or the first smaller one that has room there */
+  const plant = (run, s, t) => { if (!st.swap) return stand(run, s, t, out); for (const k of [t, ...st.swap]) { const l = []; if (PLANTS[k].w > PLANTS[t].w) continue; stand(run, s, k, l); if (fits(l[0])) return out.push(l[0]); } };
   for (const run of fenceRuns()) {
-    const seq = st[run.side]; let i = 0;
+    const seq = st[run.side]; let i = 0; if (st.swap && run.side === 'right') run.a = 4.9;
     for (let [a, b] of stretches(run)) {
       if (run.side !== 'back') b = Math.min(b, run.side === 'right' ? 27.6 : 27.2);           // the back row owns the corners
       const row = []; let used = 0, miss = 0; while (miss < seq.length) { const t = seq[i % seq.length], w = PLANTS[t].w; if (used + w + (row.length ? gap : 0) > b - a) { miss++; i++; continue; } used += w + (row.length ? gap : 0); row.push(t); miss = 0; i++; }
-      const slack = (b - a - used) / Math.max(1, row.length); let s = a + slack / 2; for (const t of row) { const w = PLANTS[t].w; stand(run, s + w / 2, t, out); s += w + gap + slack; }
+      const slack = (b - a - used) / Math.max(1, row.length); let s = a + slack / 2; for (const t of row) { const w = PLANTS[t].w; plant(run, s + w / 2, t); s += w + gap + slack; }
     }
     if (st.hang?.[run.side]) out.push(...hang(st.hang[run.side], run.side));
   }
-  return out;
+  return [...tall, ...out];
 }
 /* Pots just outside the four corner posts, in the gazebo's own frame, so they travel with it */
 const gazeboPots = () => [[-10.75, -5.3], [10.75, -5.3], [-10.75, 5.3], [10.75, 5.3]].map(([x, z]) => ({ t: 'ball', x, z, r: 0, g: 1 }));
@@ -1621,8 +1739,10 @@ const isLamp = p => p.t === 'solar';
 /* the box an item stands in: its middle and half-sizes along x and z. Lights only have to clear pots and feet, since leaves and canopies can hang over them */
 const standing = (p, low) => { const d = ITEMS[p.t], f = low && d.feet, c = Math.cos(p.r), s = Math.sin(p.r), a = Math.abs(c), b = Math.abs(s), [w, l] = f ? [f[2], f[3]] : (low && d.pot) || [d.w, d.d]; return { x: p.x + (f ? f[0] * c + f[1] * s : 0), z: p.z + (f ? f[1] * c - f[0] * s : 0), a: (w * a + l * b) / 2, b: (w * b + l * a) / 2 }; };
 const extent = (p, low) => { const q = standing(p, low); return [q.a, q.b]; };
+/* anything low enough fits under the crown of a big tree and only has to clear its planter, unless it gives off heat */
+const under = (P, Q) => P.big && P.clear && Q.h <= P.clear && !Q.hot;
 /* rugs and turf lie under everything, and greenery on the face of the fence hangs behind it */
-const touching = (p, q) => { const P = ITEMS[p.t], Q = ITEMS[q.t]; if (P.flat || Q.flat || !P.wall !== !Q.wall) return false; const lamp = isLamp(p) || isLamp(q), a = standing(p, lamp), b = standing(q, lamp), gap = lamp ? .04 : -.05; return Math.abs(a.x - b.x) < a.a + b.a + gap && Math.abs(a.z - b.z) < a.b + b.b + gap; };
+const touching = (p, q) => { const P = ITEMS[p.t], Q = ITEMS[q.t]; if (P.flat || Q.flat || !P.wall !== !Q.wall) return false; const lamp = isLamp(p) || isLamp(q), a = standing(p, lamp || under(P, Q)), b = standing(q, lamp || under(Q, P)), gap = lamp ? .04 : -.05; return Math.abs(a.x - b.x) < a.a + b.a + gap && Math.abs(a.z - b.z) < a.b + b.b + gap; };
 /* soft contact shadow: where it goes and how wide it is */
 const underfoot = p => { const d = ITEMS[p.t], q = standing(p, true), f = d.feet; if (f) return [q.x, q.z, f[2] * 1.4, f[3] * 1.4]; if (THINGS[p.t]) return [p.x, p.z, d.w * 1.25, d.d * 1.3]; return d.pot && d.w > d.pot[0] * 1.3 ? [p.x, p.z, d.pot[0] * 2.1, d.pot[1] * 2.1] : [p.x, p.z, d.w * 1.5, d.d * 1.7]; };
 /* the plant whose pot is under a point, and the same point in that plant's own frame */
@@ -1631,7 +1751,7 @@ const potUnder = (p, items) => items.find(q => { const pot = PLANTS[q.t]?.pot; i
 /* stand a light in a pot, at the edge that faces the yard */
 function standIn(p, q) {
   const [w, d] = PLANTS[q.t].pot, c = Math.cos(q.r), s = Math.sin(q.r); let [u, v] = local(p, q);
-  if (w > d + .1) { u = clamp(u, .2 - w / 2, w / 2 - .2); v = d / 2 - .12; } else { const a = clamp(Math.atan2(v, u), .5, Math.PI - .5); u = Math.cos(a) * .47; v = Math.sin(a) * .47; }
+  if (w > d + .1) { u = clamp(u, .2 - w / 2, w / 2 - .2); v = d / 2 - .12; } else { const a = clamp(Math.atan2(v, u), .5, Math.PI - .5), R = w > 1.95 ? w / 2 - .4 : .47; u = Math.cos(a) * R; v = Math.sin(a) * R; }
   p.x = q.x + u * c + v * s; p.z = q.z - u * s + v * c; p.r = q.r; return p;
 }
 
@@ -1749,16 +1869,21 @@ const lampSide = p => { const d = { left: p.x - YARD.left, back: YARD.back - p.z
 /* Hours of direct sun a day at one point, after shade from the fence, house, gazebo roof and plants.
    The lowest 8 degrees are left out, since houses and trees all around block them */
 const sunPath = {};
+/* a test for whether any of these plants and things stands between a point and the light */
+function shadeOf(items) {
+  const box = new THREE.Box3(), ray = new THREE.Ray(), hit = V3(), all = items.map(q => { const d = ITEMS[q.t], a = d.w * .44, b = d.d * .44; return [d.big && d.hit || [[-a, d.clear || 0, -b, a, d.h * .97, b]], new THREE.Matrix4().makeRotationY(q.r).setPosition(q.x, 0, q.z).invert()]; });
+  return (p, v) => all.some(([boxes, inv]) => { ray.origin.copy(p); ray.direction.copy(v); ray.applyMatrix4(inv); return boxes.some(([x0, y0, z0, x1, y1, z1]) => { box.min.set(x0, y0, z0); box.max.set(x1, y1, z1); return ray.intersectBox(box, hit); }); });
+}
 function sunHours(p, season, gz, items) {
-  const path = sunPath[season] ??= (() => { const l = []; for (let h = 4.5; h < 20.5; h += .2) { const s = sunAt(season, h); if (s.alt > 8) l.push(sunVector(s.az, s.alt)); } return l; })(), H = 6.17, box = new THREE.Box3(), ray = new THREE.Ray(), hit = V3(); let n = 0;
+  const path = sunPath[season] ??= (() => { const l = []; for (let h = 4.5; h < 20.5; h += .2) { const s = sunAt(season, h); if (s.alt > 8) l.push(sunVector(s.az, s.alt)); } return l; })(), H = 6.17; let n = 0;
   const roof = (x, z) => x < -23.2 ? lerp(9.2, 13.6, clamp((1.8 - z) / 10.8, 0, 1)) : ROOF.top - ROOF.slope * Math.abs(x - ROOF.ridgeX);
-  const tall = items.filter(q => !isLamp(q) && ITEMS[q.t].h > p.y && Math.hypot(q.x - p.x, q.z - p.z) < 14).map(q => [ITEMS[q.t], new THREE.Matrix4().makeRotationY(q.r).setPosition(q.x, 0, q.z).invert()]);
+  const shaded = shadeOf(items.filter(q => !isLamp(q) && ITEMS[q.t].h > p.y && Math.hypot(q.x - p.x, q.z - p.z) < (ITEMS[q.t].big ? 45 : 14)));
   for (const v of path) {
     const at = t => t > 1e-6 && t < 1e6 ? [p.x + v.x * t, p.y + v.y * t, p.z + v.z * t] : null; let c;
     if (v.z > 0 && (c = at((YARD.back - p.z) / v.z)) && c[1] < H && c[0] > YARD.left && c[0] < 16.3) continue;
     if ((c = at(((v.x > 0 ? YARD.right(p.z) : YARD.left) - p.x) / v.x)) && c[1] < H && c[2] > 0 && c[2] < YARD.back) continue;
     if (v.z < 0 && [1.3, -4, -9, -16, -26, -39].some(z => (c = at((z - p.z) / v.z)) && c[0] > -39 && c[0] < 12.5 && c[1] < roof(c[0], z))) continue;
-    if (roofBlocks(p, v, gz) || tall.some(([d, inv]) => { ray.origin.copy(p); ray.direction.copy(v); ray.applyMatrix4(inv); const [a, b] = [d.w * .44, d.d * .44]; box.min.set(-a, d.clear || 0, -b); box.max.set(a, d.h * .97, b); return ray.intersectBox(box, hit); })) continue;
+    if (roofBlocks(p, v, gz) || shaded(p, v)) continue;
     n += .2;
   }
   return n;
@@ -1801,7 +1926,7 @@ function lookAt(alt) {
 
 class Daylight {
   constructor(scene, renderer) {
-    this.scene = scene; this.renderer = renderer; this.dir = V3(0, 1, 0); this.alt = 30; this.az = 180;
+    this.scene = scene; this.renderer = renderer; this.dir = V3(0, 1, 0); this.alt = 30; this.az = 180; this.top = 11;
     this.u = { zen: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, ga: { value: 0 }, st: { value: 0 }, sun: { value: V3(0, 1, 0) }, moon: { value: V3(-.35, .62, .7).normalize() }, disc: { value: 1 } };
     const mat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false, uniforms: this.u,
@@ -1840,10 +1965,12 @@ class Daylight {
     this.dark = 1 - smoothstep(p.alt, -5, 5);
     clearTimeout(this.envT); if (quick) this.envT = setTimeout(() => { this.bakeEnv(); this.onEnv?.(); }, 90); else this.bakeEnv();
   }
-  /* shadow frustum wraps the yard only, so the 4096 map stays sharp */
+  /* shadow frustum wraps the yard only, up to the top of the tallest thing in it, so the 4096 map stays sharp */
+  reach(top) { if (top !== this.top) { this.top = top; if (this.from) this.fit(this.from); } }
   fit(v) {
+    this.from = v;
     const cam = this.sun.shadow.camera, up = Math.abs(v.y) > .98 ? V3(0, 0, 1) : V3(0, 1, 0), m = new THREE.Matrix4().lookAt(v, V3(), up), r = V3().setFromMatrixColumn(m, 0), t = V3().setFromMatrixColumn(m, 1), c = this.sun.target.position; let l = 1e9, R = -1e9, b = 1e9, T = -1e9;
-    for (const x of [-39.5, 17.5]) for (const y of [0, 11]) for (const z of [-1.5, 33]) { const p = V3(x, y, z).sub(c), a = p.dot(r), q = p.dot(t); l = Math.min(l, a); R = Math.max(R, a); b = Math.min(b, q); T = Math.max(T, q); }
+    for (const x of [-39.5, 17.5]) for (const y of [0, this.top]) for (const z of [-1.5, 33]) { const p = V3(x, y, z).sub(c), a = p.dot(r), q = p.dot(t); l = Math.min(l, a); R = Math.max(R, a); b = Math.min(b, q); T = Math.max(T, q); }
     this.sun.up.copy(up); Object.assign(cam, { left: l, right: R, bottom: b, top: T, near: 70, far: 205 }); cam.up.copy(up); cam.updateProjectionMatrix();
   }
   bakeEnv() { const L = this.look; this.envGround.material.color.copy(L.dn).multiplyScalar(this.alt > 0 ? .9 : .5); const u = this.u, d = u.disc.value, keep = [u.zen.value.clone(), u.hor.value.clone()]; u.disc.value = 0;
@@ -1861,35 +1988,51 @@ function roofHit(p, dir, gz) {
   return best;
 }
 const roofBlocks = (p, dir, gz) => roofHit(p, dir, gz) < Infinity;
-/* Share of the direct sun reaching the sliding door between noon and sunset that a gazebo position takes away, weighted by intensity on the glass */
-function doorShade(season, gz) {
+/* Share of the direct sun reaching the sliding door between noon and sunset that a gazebo position and the big trees take away, weighted by intensity on the glass */
+function doorShade(season, gz, trees) {
   const D = YARD.door; let all = 0, cut = 0; const v = V3(), p = V3();
-  for (let h = 12; h <= 20; h += .25) { const s = sunAt(season, h); if (s.alt < 1) continue; sunVector(s.az, s.alt, v); if (v.z <= 0) continue; const w = v.z * Math.min(1, s.alt / 15) * .5 + v.z * .5; for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) { p.set(lerp(D.x0, D.x1, (i + .5) / 6), lerp(D.y0, D.y1, (j + .5) / 7), .02); all += w; if (roofBlocks(p, v, gz)) cut += w; } }
+  for (let h = 12; h <= 20; h += .25) { const s = sunAt(season, h); if (s.alt < 1) continue; sunVector(s.az, s.alt, v); if (v.z <= 0) continue; const w = v.z * Math.min(1, s.alt / 15) * .5 + v.z * .5; for (let i = 0; i < 6; i++) for (let j = 0; j < 7; j++) { p.set(lerp(D.x0, D.x1, (i + .5) / 6), lerp(D.y0, D.y1, (j + .5) / 7), .02); all += w; if (roofBlocks(p, v, gz) || trees(p, v)) cut += w; } }
   return all ? cut / all : 0;
 }
 
-/* Share of seats under the gazebo that the two-story neighbor's upstairs windows can see over the fence */
+/* Share of seats under the gazebo that the two-story neighbor's upstairs windows can see over the fence and past the big trees */
 const UPSTAIRS = [[-104.8, 14.4, 71.3], [-104.8, 14.4, 83.4], [-99.9, 14.6, 94]];
-function overlooked(gz) {
+function overlooked(gz, trees) {
   let seen = 0, all = 0; const c = Math.cos(gz.r), s = Math.sin(gz.r);
   for (const w of UPSTAIRS) for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) {
     const u = lerp(-8.4, 8.4, i / 8), v = lerp(-5.6, 5.6, j / 6), p = V3(gz.x + u * c + v * s, 3.9, gz.z - u * s + v * c), d = V3(...w).sub(p); all++;
     const left = (YARD.left - p.x) / d.x, back = (YARD.back - p.z) / d.z, t = Math.min(left > 0 ? left : 9, back > 0 ? back : 9);
-    if (p.y + d.y * t > 6.17 && !roofBlocks(p, d.normalize(), gz)) seen++;
+    if (p.y + d.y * t > 6.17 && !roofBlocks(p, d.normalize(), gz) && !trees(p, d)) seen++;
   }
   return seen / all;
 }
 
 /* =====================================================================
    10. What to buy. Prices and pages were looked up on 29 December 2026.
-      A reference is [what it is, price, page, 1]; the last mark means the
-      store's own page or feed said in stock that day. Without it the item
-      only came up in search. ask is the size to order, cost the price of
-      one, own marks plants that come in their planter.
+      A reference is [what it is, price, page, mark]. Mark 1 means the
+      store's own page or feed said in stock that day, and 2 that the page
+      was opened and the item is made or shipped to order. Without a mark
+      it only came up in search. ask is the size to order, cost the price
+      of one, own marks plants that come in their planter.
    ===================================================================== */
-const PRICED = '29 December 2026', STORES = { nn: 'https://www.nearlynatural.com/products/', hd: 'https://www.homedepot.com/p/', tg: 'https://www.target.com/p/-/A-', wm: 'https://www.walmart.com/ip/', bc: 'https://bestchoiceproducts.com/products/', sd: 'https://sunnydazedecor.com/products/' };
+const PRICED = '29 December 2026', STORES = { nn: 'https://www.nearlynatural.com/products/', hd: 'https://www.homedepot.com/p/', tg: 'https://www.target.com/p/-/A-', wm: 'https://www.walmart.com/ip/', bc: 'https://bestchoiceproducts.com/products/', sd: 'https://sunnydazedecor.com/products/', ev: 'https://eververda.com/us/products/' };
+const SEEN = ['came up in search, page not checked', 'in stock that day', 'page opened that day, made or shipped to order'];
 const pageOf = u => u.replace(/^(\w\w):/, (m, k) => STORES[k]);
 const SHOP = {
+  cherry: { ask: 'artificial pink cherry blossom tree, 10 ft tall with a crown about 10 ft wide', cost: [2669, 3749], look: 'Wide, airy dome of pale and mid pink blossom on a dark forked trunk, with branches showing through. The blossom starts 3 to 4 ft up the trunk.', must: ['full blossom from every side', 'a fiberglass trunk on a steel base plate', 'UV-treated blossom, confirmed in writing'], avoid: ['silk blossom made for weddings', 'trunks or branches of real wood'], find: ['10 ft artificial cherry blossom tree UV resistant outdoor fiberglass trunk', 'large commercial faux cherry blossom tree outdoor'], refs: [['Eververda pink blossom tree, 10 ft', 2669, 'ev:artificial-cherry-blossom-tree-10-15-ft-wedding-decor', 2], ['Eververda cherry tree, 10 ft tall and 11.5 ft wide (UV-treated leaves on request)', 3749, 'ev:large-artificial-cherry-blossom-tree-fiberglass-trunk', 2]] },
+  redmaple: { ask: 'artificial red Japanese maple, 10 ft tall with a crown about 8 ft wide', cost: [2289, 2979], look: 'Broad, layered crown of bright red leaves with some orange at the edges, on one dark, crooked trunk. The leaves start 3 to 4 ft up the trunk.', must: ['red leaves with a little orange', 'a fiberglass trunk on a steel base plate', 'UV-treated leaves, which are an extra on most big maples'], avoid: ['indoor maples of this size for about $430, which fade in full sun', 'trunks or branches of real wood'], find: ['10 ft artificial Japanese maple tree outdoor UV treated', 'large faux red maple tree fiberglass trunk outdoor'], refs: [['Eververda maple, 9.8 ft tall and 8.2 ft wide (UV-treated leaves on request)', 2689, 'ev:artificial-maple-leaf-tree-indoor-outdoor-decor', 2], ['Eververda Japanese maple, 9.8 ft (UV-treated leaves on request)', 2289, 'ev:10-ft-japanese-maple-decorative-artificial-tree', 2]] },
+  ginkgo: { ask: 'artificial golden ginkgo tree, 10 ft tall with a wide, flat-bottomed crown', cost: [2239, 2949], look: 'Golden-yellow umbrella of fan-shaped leaves on one thick, straight brown trunk. The leaves start about 4 ft up the trunk.', must: ['golden-yellow, fan-shaped leaves', 'a fiberglass trunk on a steel base plate'], avoid: ['pale lemon or green leaves', 'trunks or branches of real wood'], find: ['10 ft artificial ginkgo tree yellow UV resistant outdoor', 'large faux golden ginkgo tree fiberglass trunk'], refs: [['Eververda golden ginkgo, 10 ft (11.5 ft is $2,949)', 2239, 'ev:artificial-ginkgo-tree-uv-resistant-hotel-lobby-display', 2]] },
+  bigolive: { ask: 'artificial olive tree, 10 ft tall with a crown about 7 ft wide', cost: [2529, 3409], look: 'Full, egg-shaped crown of narrow gray-green leaves on a twisted brown trunk. The leaves start about 3 ft up the trunk.', must: ['narrow gray-green leaves', 'a trunk with a steel core and a steel base plate', 'UV-treated leaves, confirmed in writing'], avoid: ['the 10 to 13 ft indoor olive trees sold for about $190 to $1,010, which have no sun rating', 'trunks or branches of real wood'], find: ['10 ft artificial olive tree outdoor UV treated fiberglass trunk', 'large commercial faux olive tree outdoor'], refs: [['Eververda olive tree, 10 ft (11.5 ft is $3,409, UV-treated leaves on request)', 2529, 'ev:large-artificial-olive-tree-realistic-plastic-10-ft-decor', 2]] },
+  shade: { ask: 'artificial banyan or ficus shade tree, 13 ft tall with a crown about 12 ft wide', cost: [3799, 3799], look: 'Big rounded dome of bright green leaves on a gray trunk that looks like several stems grown together. The leaves start 4 to 5 ft up the trunk.', must: ['dense enough to give real shade', 'a steel base plate', 'the width of the crown in writing, because the listing does not give it'], avoid: ['thin crowns you can see through', 'trunks or branches of real wood'], find: ['13 ft artificial banyan ficus tree UV resistant outdoor', 'giant faux shade tree 12 ft wide outdoor'], refs: [['Eververda banyan ficus, 13 ft', 3799, 'ev:large-outdoor-fake-green-ficus-banyan-tree-13-ft', 2], ['Earthflora giant ficus on a flat steel base, 14 ft tall and 13 ft wide (no UV claim)', 9297, 'https://www.earthflora.com/14-tall-x-13-wide-dark-green-giant-ficus-tree', 1]] },
+  acacia: { ask: 'artificial acacia tree, 11.5 ft tall with a crown about 9 ft wide', cost: [4209, 4209], look: 'Fine, feathery green leaves in flat layers with gaps of sky between them, on a red-brown trunk that forks into several limbs.', must: ['feathery leaves in separate layers', 'a steel base or cross-shaped foot'], avoid: ['one solid ball of leaves', 'trunks or branches of real wood'], find: ['11.5 ft artificial acacia tree UV resistant outdoor fiberglass', 'large faux acacia tree outdoor commercial'], refs: [['Eververda acacia, 11.5 ft', 4209, 'ev:large-artificial-acacia-tree-fiberglass-115-ft-uv-resistant', 2]] },
+  coconut: { ask: 'artificial coconut palm, 11.5 to 13 ft tall', cost: [2052, 2589], look: 'Smooth gray trunk, thicker toward the foot, with a green neck, a few coconuts and a crown of arching dark green fronds that starts above head height.', must: ['one thick trunk', 'fronds that start above 6 ft', 'a steel base plate'], avoid: ['thin pole trunks', 'dried or preserved palm leaves'], find: ['13 ft artificial coconut palm tree UV resistant outdoor', 'large faux royal palm tree outdoor steel base'], refs: [['Eververda coconut palm, 13 ft (11.5 ft is $2,289)', 2589, 'ev:artificial-coconut-tree-large-uv-resistant-indoor-outdoor', 2], ['Earthflora Caribbean palm on a flat steel base, 8 ft trunk, fronds 10 ft across', 2052, 'https://www.earthflora.com/cp-1001-custom-made-caribbean-palm-tree', 2], ['Earthflora windswept coconut palm, 15 ft', 6646, 'https://www.earthflora.com/outdoor-uv-rated-windswept-coconut-palm-tree', 2]] },
+  date: { ask: 'artificial date palm, 11.5 ft tall', cost: [2289, 2589], look: 'Brown trunk covered in a diamond pattern of old frond stubs, topped by a wide fountain of long, narrow, gray-green fronds.', must: ['a trunk with the diamond pattern', 'a full crown of 20 or more long fronds', 'a steel base plate'], avoid: ['smooth pole trunks', 'dried or preserved palm leaves'], find: ['12 ft artificial date palm tree UV resistant outdoor', 'large faux phoenix palm tree outdoor'], refs: [['Eververda date palm, 11.5 ft (13 ft is $2,589)', 2289, 'ev:artificial-date-palm-tree-uv-resistant-outdoor-use', 2]] },
+  bigareca: { ask: 'artificial areca palm, 12 ft tall and about 5.5 ft wide', cost: [436, 545], look: 'Very tall clump of slim golden-green stems, each with long arching, feathery fronds, full from the pot up.', must: ['several stems of different heights', 'about 5 to 6 ft wide'], avoid: ['a single trunk'], find: ['12 ft artificial areca palm tree UV resistant outdoor', 'large faux areca palm 11 ft outdoor UV'], refs: [['Nearly Natural areca palm, 12 ft', 545, 'nn:12-uv-resistant-artificial-areca-palm-tree-indoor-outdoor', 1], ['The same palm at Home Depot', 436, 'hd:336159666']] },
+  bigpalm: { ask: 'artificial double-trunk robellini palm, 10 ft tall', cost: [177, 344], look: 'Two slim, straight trunks of different heights, each with a crown of fine, arching fronds.', must: ['two trunks', 'the 10 ft size, about 4 ft wide'], avoid: ['stiff, flat plastic fronds'], find: ['10 ft artificial double robellini palm tree UV resistant', 'tall faux phoenix palm double trunk outdoor'], refs: [['Nearly Natural double robellini, 10 ft', 344, 'nn:10-uv-resistant-artificial-double-robellini-palm-tree-indoor-outdoor', 1], ['The same palm at Home Depot', 177, 'hd:329445466']] },
+  bigcedar: { ask: 'artificial cedar pine column, 12 ft tall and under 2 ft wide', cost: [344, 450], look: 'Very tall, slim column of fine dark-green foliage, about twice the height of the fence and full right down to the pot.', must: ['12 ft tall and under 2 ft wide', 'foliage to the base, no bare trunk'], avoid: ['Christmas-tree shape'], find: ['12 ft artificial cedar pine tree UV resistant outdoor', 'tall faux cedar column 12 ft outdoor UV'], refs: [['Nearly Natural cedar pine, 12 ft', 450, 'nn:12-uv-resistant-artificial-cedar-pine-tree-indoor-outdoor', 1], ['The same tree at Tractor Supply', 405, 'https://www.tractorsupply.com/tsc/product/nearly-natural-12-ft-uv-resistant-artificial-cedar-pine-tree-(indoor-outdoor)'], ['The same tree at Walmart', 344, 'wm:16927819435']], tip: 'Good value for its height. Two or three in a row make a tall screen.' },
+  bigcypress: { ask: 'artificial Italian cypress, 11 to 12 ft tall and about 2.5 to 3 ft wide', cost: [2534, 3676], look: 'Tall spindle of dense mid-green foliage, widest below the middle and pointed at the top, on a very short trunk.', must: ['fuller than a cedar column, about 2.5 ft wide', 'a synthetic trunk on a steel base plate'], avoid: ['flat or patchy sides', 'a real wood trunk'], find: ['12 ft artificial Italian cypress tree UV outdoor synthetic trunk', 'large faux cypress tree commercial outdoor 12 ft'], refs: [['Outdoor cypress, 12 ft tall and 33 in wide', 3676, 'https://www.artificialplantsandtrees.com/AGF1103.html', 2], ['Outdoor cypress, 10 ft tall and 27 in wide', 2534, 'https://www.artificialplantsandtrees.com/AGF1101.html', 2], ['Eververda cypress, 11.5 ft (weatherproof, but no UV claim)', 3499, 'ev:artificial-cypress-tree-3-5-m-realistic-look-indoor-outdoor', 2]], tip: 'The 12 ft cedar column has a similar outline for about $450. Show me both.' },
+  tallolive: { ask: 'artificial olive tree, 8 ft tall', cost: [210, 296], look: 'Loose, upright crown of narrow silver-green leaves on a few slim trunks. The lower half is bare.', must: ['silver-green leaves, paler underneath', 'the 8 ft size, 2.5 to 3 ft wide'], avoid: ['dark or shiny green leaves', 'indoor olive trees with no sun rating'], find: ['8 ft artificial olive tree UV resistant outdoor', 'tall faux olive tree 8 ft outdoor UV'], refs: [['DR.Planzen UV-resistant olive tree, 8 ft', 296, 'hd:332877655'], ['DR.Planzen UV-resistant olive tree, 8 ft, another version', 210, 'hd:332877610']] },
+  bigspiral: { ask: 'artificial rosemary spiral topiary, 8 to 9 ft tall', cost: [315, 745], look: 'Slim, pointed column of clipped green leaves winding upward in an even spiral.', must: ['8 ft or taller', 'an even spiral down to the pot'], avoid: ['gaps that show the pole'], find: ['9 ft artificial rosemary spiral topiary tree UV resistant outdoor', '8 ft faux spiral topiary outdoor UV'], refs: [['Nearly Natural rosemary spiral, 8 ft', 315, 'nn:8-uv-resistant-artificial-rosemary-spiral-topiary-tree-indoor-outdoor', 1], ['Nearly Natural rosemary spiral, 9 ft', 745, 'nn:9-uv-resistant-artificial-rosemary-spiral-topiary-tree-indoor-outdoor', 1]], tip: 'The 8 ft one costs less than half as much as the 9 ft one.' },
   ficus: { ask: 'artificial ficus tree, 6 to 7 ft tall', cost: [150, 312], look: 'Full, round head of small glossy green leaves on two slim trunks wound around each other. The lower half of the trunks is bare.', must: ['full from every side', 'wood or wood-look trunks'], avoid: ['a thin crown you can see through'], find: ['UV resistant artificial ficus tree 7 ft outdoor', 'faux ficus tree braided trunk outdoor UV'], refs: [['Nearly Natural ficus, 6.5 ft', 150, 'nn:6-5-artificial-ficus-tree-uv-resistant-indoor-outdoor', 1], ['Nearly Natural ficus with vine trunks, 7.5 ft', 312, 'nn:7-5-ficus-tree-uv-resistant-w-1764-lvs-12-vines-in-out', 1], ['DR.Planzen ficus in a tall white planter, 7 ft', 195, 'hd:332876254']] },
   olive: { ask: 'artificial olive tree, 5.5 to 6 ft tall', cost: [100, 288], look: 'Airy round head of narrow silver-green leaves on one slim gray-brown trunk.', must: ['silver-green leaves, paler underneath', 'bare trunk for the lower half'], avoid: ['dark or shiny green leaves'], find: ['UV resistant artificial olive tree 6 ft outdoor', 'faux olive topiary tree outdoor UV'], refs: [['Nearly Natural olive topiary, 5.5 ft', 288, 'nn:5-5-olive-topiary-artificial-tree-uv-resistant-indoor-outdoor', 1], ['Nearly Natural olive topiary, 58 in', 257, 'nn:58-olive-topiary-artificial-tree-uv-resistant-indoor-outdoor', 1], ['UV-resistant olive tree in a planter, 6 ft', 163, 'hd:332877608']] },
   maple: { ask: 'artificial red Japanese maple, 5.5 to 6 ft tall', cost: [150, 397], look: 'Wide, layered head of small burgundy-red leaves with several slim trunks rising from the base.', must: ['burgundy or deep red, not orange', 'wider than a ficus, about 4 ft across'], avoid: ['silk leaves with no outdoor rating, which fade in sun'], find: ['UV resistant artificial Japanese maple tree red 6 ft outdoor', 'outdoor rated faux red maple tree'], refs: [['Watters Japanese maple in a woven planter, 6 ft', 397, 'https://wattersgardencenter.com/products/6-japanese-maple-artificial-tree-in-handmade-natural-cotton-multicolored-woven-planter', 1], ['Nearly Natural silk maple, 6 ft (no outdoor claim)', 150, 'hd:202065530'], ['Windowbox commercial maple, 6 ft, made to order', 2590, 'https://www.windowbox.com/6-foot-autumnal-outdoor-rated-japanese-maple-tree/', 1]], tip: 'Few red maples are rated for sun. If none fits, offer a UV-rated tree in another red or burgundy leaf and say so.' },
@@ -1960,12 +2103,17 @@ const SHOP = {
 };
 /* planters for plants that ship in a small nursery pot [shape, inches across or long, inches tall, color, inches deep] */
 const POTS = {
+  cherry: ['big', 30, 30, 'black'], redmaple: ['big', 30, 30, 'gray'], ginkgo: ['big', 30, 30, 'stone beige'], bigolive: ['big', 30, 30, 'stone beige'], shade: ['giant', 36, 32, 'black'], acacia: ['big', 30, 30, 'gray'], coconut: ['big', 30, 30, 'off-white'], date: ['big', 30, 30, 'terracotta'], bigareca: ['large', 24, 20, 'off-white'], bigpalm: ['large', 24, 20, 'stone beige'], bigcedar: ['large', 24, 20, 'black'], bigcypress: ['large', 24, 20, 'stone beige'], tallolive: ['round', 20, 14, 'off-white'], bigspiral: ['large', 24, 20, 'gray'],
   ficus: ['round', 20, 14, 'black'], olive: ['round', 20, 14, 'stone beige'], maple: ['round', 22, 14, 'gray'], lemon: ['round', 19, 14, 'terracotta'], cedar: ['round', 19, 13, 'black'], cypress: ['round', 17, 13, 'gray'], plumeria: ['round', 20, 13, 'off-white'], azalea: ['round', 17, 13, 'gray'], robellini: ['round', 20, 14, 'stone beige'], fan: ['round', 19, 13, 'black'], palm: ['round', 19, 13, 'off-white'], bop: ['round', 19, 13, 'off-white'], banana: ['round', 23, 14, 'gray'], sago: ['round', 20, 12, 'stone beige'], yucca: ['round', 19, 13, 'black'], monstera: ['round', 18, 13, 'black'], ball: ['round', 17, 13, 'black'], spiral: ['round', 17, 13, 'gray'], cone: ['round', 19, 13, 'black'], hydrangea: ['round', 18, 11, 'off-white'], fern: ['round', 15, 13, 'gray'],
   hedge: ['trough', 37, 12, 'black', 11], privacy: ['trough', 40, 12, 'black', 11], bamboo: ['trough', 35, 12, 'black', 11], bloom: ['trough', 29, 13, 'terracotta', 10], lavender: ['trough', 30, 11, 'wood-look brown', 10],
 };
+/* say names the kind in a sentence, find is what to search for */
 const POTSHOP = {
-  round: { cost: [39, 95], refs: [['Sapcrete round concrete planter, 18 in, charcoal', 94, 'https://www.homedepot.com/p/Sapcrete-18-in-Large-Charcoal-Black-Concrete-Round-Planter-Pot-with-Drainage-Holes-SA0240B0X-6/334443871'], ['Bloem urn planter, 18 in, black', 39, 'https://www.walmart.com/ip/Bloem-Grecian-Urn-Planter-18-Black/35028915']] },
-  trough: { cost: [85, 227], refs: [['Mayne Kobi trough, 36 x 14 x 24 in, black', 189, 'https://www.webstaurantstore.com/mayne-kobi-36-x-14-x-24-black-trough-planter/5698836B.html'], ['Veradek trough, 36 x 9 x 9 in', 85, 'wm:178971083']] },
+  large: { cost: [105, 242], say: '24 in round ones', find: '24 inch round outdoor planter for tree', refs: [['Sunnydaze Anjelica round planter, 24 in across and 20 in tall', 125, 'wm:832163486'], ['The same planter, set of two', 209, 'hd:313189961'], ['PotteryPots round planter, 24 x 20 in, black', 242, 'https://www.lowes.com/pd/Pottery-Pots-1-Pack-24-x-20-Black-Stone-Nursery-planter/5000851253']] },
+  big: { cost: [198, 319], say: '30 in round ones', find: '30 inch round outdoor tree planter', refs: [['Mayne Modesto round planter, 30 in across and 34 in tall (raised floor inside, holds 22 gallons)', 308, 'https://www.webstaurantstore.com/mayne-modesto-30-x-34-black-planter/5698884B.html', 2], ['The same planter at Walmart', 198, 'wm:117723179'], ['Tusco rolled-rim planter, 30 in across and 24 in tall', 319, 'tg:1002505917']] },
+  giant: { cost: [1204, 1495], say: '36 in round ones', find: '36 inch round fiberglass tree planter outdoor', refs: [['Jay Scotts globe planter, 36 in across and 30 in tall', 1204, 'https://plantaddicts.com/globe-planters', 1], ['Tikal round fiberglass tree planter, 36 in across and 34 in tall', 1495, 'https://tikalcustom.com/products/extra-large-round-tree-planter-indoor-outdoor-fiberglass-planter-pot-lightweight-durable']] },
+  round: { cost: [39, 95], say: 'round ones under 24 in', find: 'large outdoor planter drainage hole charcoal', refs: [['Sapcrete round concrete planter, 18 in, charcoal', 94, 'https://www.homedepot.com/p/Sapcrete-18-in-Large-Charcoal-Black-Concrete-Round-Planter-Pot-with-Drainage-Holes-SA0240B0X-6/334443871'], ['Bloem urn planter, 18 in, black', 39, 'https://www.walmart.com/ip/Bloem-Grecian-Urn-Planter-18-Black/35028915']] },
+  trough: { cost: [85, 227], say: 'troughs', find: 'fiberglass trough planter outdoor 36 inch', refs: [['Mayne Kobi trough, 36 x 14 x 24 in, black', 189, 'https://www.webstaurantstore.com/mayne-kobi-36-x-14-x-24-black-trough-planter/5698836B.html'], ['Veradek trough, 36 x 9 x 9 in', 85, 'wm:178971083']] },
 };
 
 /* =====================================================================
@@ -2064,7 +2212,12 @@ const VIEWS = {
   fence: ['From the house', 'House', () => [V3(12, 23, -21), V3(-11.8, 0, 17), 45]],
   above: ['Overhead', 'Above', () => [V3(-10.7, 66, 16.4), V3(-10.7, 0, 15.8), 38]],
   door: ['Sliding door', 'Door', () => { const t = V3(S.gz.x, 3.4, S.gz.z), p = V3(3.1, 5.5, 1.1); t.sub(p).setLength(12).add(p); return [p, t, 66]; }],
-  row: ['Along the fence', 'Fence', () => { const [a, b] = [halfX(S.gz) + 1, halfZ(S.gz) + 1], p = V3(-29, 5, 8.5), taken = Math.abs(p.x - S.gz.x) < a && Math.abs(p.z - S.gz.z) < b; return taken ? [V3(-35.4, 4.3, 26.9), V3(-22, 1.5, 29.7), 58] : [p, V3(-35.6, 1.4, 22), 60]; }],
+  row: ['Along the fence', 'Fence', () => {
+    const [a, b] = [halfX(S.gz) + 1, halfZ(S.gz) + 1], shots = [[V3(-29, 5, 8.5), V3(-35.6, 1.4, 22), 60], [V3(-35.4, 4.3, 26.9), V3(-22, 1.5, 29.7), 58]], taken = ([p]) => Math.abs(p.x - S.gz.x) < a && Math.abs(p.z - S.gz.z) < b;
+    /* with big trees about, from the open middle of the yard at eye level, looking up a little so their tops show */
+    if (placed.some(p => PLANTS[p.t]?.big && PLANTS[p.t].w > 6)) { const left = S.gz.x - YARD.left, right = YARD.right(16) - S.gz.x; return left > right - 6 ? [V3(S.gz.x - halfX(S.gz) - 1.5, 5.6, 4), V3(YARD.left + 3, 5.2, 24), 68] : [V3(S.gz.x + halfX(S.gz) + 1.5, 5.6, 5.5), V3(12.5, 5.2, 24), 68]; }
+    return shots.find(s => !taken(s)) ?? shots[1];
+  }],
   under: ['Under the gazebo', 'Inside', () => [inGazebo(8.3, 5, -3.9), inGazebo(-3, 3.3, .9), 66]],
 };
 function look(id, jump) {
@@ -2121,13 +2274,15 @@ function fit(g) { const hx = halfX(g), hz = halfZ(g); g.x = clamp(g.x, YARD.left
 function moveGazebo() { gazebo.position.set(S.gz.x, 0, S.gz.z); gazebo.rotation.y = S.gz.r; plantsChanged(); cone.visible = S.show.cone && !(Math.abs(cone.position.x - S.gz.x) < halfX(S.gz) + .4 && Math.abs(cone.position.z - S.gz.z) < halfZ(S.gz) + .4); rulers(); reshade(true); }
 function sendGazebo(to, id) { remember(); const b = fit({ x: to.x, z: to.z, r: to.r }); S.gz.id = id; b.id = id; if (calm) { Object.assign(S.gz, b); moveGazebo(); facts(); moved(); } else slide = { t: 0, a: { ...S.gz }, b }; spotsUI(); facts(b); undoUI(); save(); invalidate(); }
 function facts(g = S.gz) {
-  const G = gaps(g), W = YARD.right(16) - YARD.left, open = [[G.left, YARD.back], [G.right, YARD.back], [W, G.house], [W, G.back]].sort((a, b) => b[0] * b[1] - a[0] * a[1])[0], shade = doorShade('summer', g), hid = 1 - overlooked(g), f = v => v.toFixed(1), pc = v => Math.round(v * 100);
+  const G = gaps(g), W = YARD.right(16) - YARD.left, open = [[G.left, YARD.back], [G.right, YARD.back], [W, G.house], [W, G.back]].sort((a, b) => b[0] * b[1] - a[0] * a[1])[0], trees = shadeOf(placed.filter(p => PLANTS[p.t]?.big)), shade = doorShade('summer', g, trees), hid = 1 - overlooked(g, trees), f = v => v.toFixed(1), pc = v => Math.round(v * 100);
   const spot = SPOTS.find(s => s.id === S.gz.id); $('factname').textContent = spot ? spot.name : 'Your own spot';
   $('facts').innerHTML = [['Largest clear area left', `${Math.round(open[0])} × ${Math.round(open[1])} ft`, open[0] * open[1] / (W * YARD.back)], ['Seats hidden from the two-story house', `${pc(hid)}%`, hid], ['July afternoon sun kept off the sliding door', `${pc(shade)}%`, shade]].map(([a, b, v]) => `<div><span>${a}</span><strong>${b}</strong><u style="--v:${pc(v)}%"></u></div>`).join('') + `<div><span>Gap to house, back fence</span><strong>${f(G.house)}, ${f(G.back)} ft</strong></div><div><span>Gap to left, right fence</span><strong>${f(G.left)}, ${f(G.right)} ft</strong></div>`;
   const n = [], tight = [['house', 'the house'], ['back', 'the back fence'], ['left', 'the left fence'], ['right', 'the right fence']].filter(([k]) => G[k] < 3).map(([k, t]) => `${f(Math.max(0, G[k]))} ft to ${t}`); if (tight.length) n.push(`Tight: ${tight.join(', ')}. Many cities want 3 to 5 ft or more.`);
   const over = (x0, x1, z0, z1) => g.x - halfX(g) < x1 && g.x + halfX(g) > x0 && g.z - halfZ(g) < z1 && g.z + halfZ(g) > z0;
   if (over(10.8, 16, 0, 4.5)) n.push('Sits in the path of the gate by the sliding door.'); if (over(-37.8, -33.6, 1.9, 6.4)) n.push('Sits in the path of the left gate.'); if (over(-36, -31.6, 0, 2.5)) n.push('Covers the water main.'); if (over(-22, -18.4, 0, 3)) n.push('Crowds the back door.'); if (over(-18.4, -15, 0, 2.6)) n.push('Covers the pipe riser and conduits on the wall.');
-  if (G.right < 4) n.push('Under the drop zone of the palm next door.'); $('notes').innerHTML = n.map(t => `<li>${t}</li>`).join('');
+  if (G.right < 4) n.push('Under the drop zone of the palm next door.');
+  const hit = [...new Set(placed.filter(p => PLANTS[p.t]?.big && crownGap(p, g) < 0).map(p => `the ${lower(p.t)}`))]; if (hit.length) n.push(`The roof runs into ${hit.join(', ').replace(/, ([^,]*)$/, ' and $1')}. Move ${hit.length > 1 ? 'them' : 'it'} on the Plants tab, or choose the look there again to make room.`);
+  $('notes').innerHTML = n.map(t => `<li>${t}</li>`).join('');
 }
 
 /* ---- distances drawn on the ground ------------------------------------------------------- */
@@ -2152,7 +2307,7 @@ function relay() {
 const riders = i => S.plants.filter(l => isLamp(l) && potUnder(l, placed) === placed[i]).map(l => [l, ...local(l, placed[i])]);
 const carry = (list, p) => { const c = Math.cos(p.r), s = Math.sin(p.r); for (const [l, u, v] of list) { l.x = +(p.x + u * c + v * s).toFixed(2); l.z = +(p.z - u * s + v * c).toFixed(2); l.r = p.r; } };
 const moved = () => plantsChanged(true, !S.solar.pot);
-function plantsChanged(ui = false, lay = ui) { if (lay) relay(); placed = S.plants.map(worldOf); placed = placed.map(p => isLamp(p) ? { ...p, y: perch(p) } : p); field.sync(placed, S.solar.on); things.sync(placed); lamps.sync(S.solar.on ? placed.filter(isLamp) : [], placed.filter(p => THINGS[p.t]?.fire).map(p => { const [x, y, z] = THINGS[p.t].fire, c = Math.cos(p.r), s = Math.sin(p.r); return [p.x + x * c + z * s, y, p.z - x * s + z * c]; })); reshade(true); mark(); chargeSoon(); if (ui) { panelUI(); save(); } }
+function plantsChanged(ui = false, lay = ui) { if (lay) relay(); placed = S.plants.map(worldOf); placed = placed.map(p => isLamp(p) ? { ...p, y: perch(p) } : p); field.sync(placed, S.solar.on); things.sync(placed); lamps.sync(S.solar.on ? placed.filter(isLamp) : [], placed.filter(p => THINGS[p.t]?.fire).map(p => { const [x, y, z] = THINGS[p.t].fire, c = Math.cos(p.r), s = Math.sin(p.r); return [p.x + x * c + z * s, y, p.z - x * s + z * c]; })); day.reach(Math.max(11, ...placed.map(p => ITEMS[p.t].h * 1.04))); reshade(true); mark(); chargeSoon(); if (ui) { panelUI(); facts(); save(); } }
 const perch = p => { const q = potUnder(p, placed); return q ? PLANTS[q.t].pot[2] - .08 : 0; };     // a light over a pot stands in its soil
 const box = p => extent(p);
 /* a light joins the row in front of the plants, or the pot it is dropped on; elsewhere it stays where it is put */
@@ -2172,10 +2327,22 @@ function snap(p, isNew = false) {
   } else {
     const g = d.d / 2; if (YARD.back - p.z < g + 1.7) { p.z = YARD.back - g - .25; p.r = Math.PI; } else if (R - p.x < g + 1.7) { p.x = R - g - .4; p.r = -Math.PI / 2; } else if (p.x - YARD.left < g + 1.7) { p.x = YARD.left + g + .4; p.r = Math.PI / 2; } else if (p.z < g + 1.2) { p.z = g + .3; p.r = 0; }
   }
-  const [a, b] = box(p); p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); p.z = clamp(p.z, b + .2, YARD.back - b - .2); return p;
+  const [a, b] = box(p); p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); p.z = clamp(p.z, b + offHouse(p), YARD.back - b - .2); return p;
 }
+/* a big tree stays out from under the eaves of the house */
+const offHouse = p => ITEMS[p.t].big ? 1.7 : .2;
 /* doors, gates and the water main need room in front of them [x0, x1, z0, z1] */
-const KEEP = [[-.6, 7, 0, 5], [-22.4, -18.1, 0, 4], [10.3, 16.4, 0, 4.7], [-37.8, -33, 1.4, 7], [-36, -31.6, 0, 2.5]];
+const KEEP = [[-.6, 7, 0, 5], [-22.4, -18.1, 0, 4], [10.3, 16.4, 0, 4.7], [-37.8, -33, 1.4, 7], [-36, -31.6, 0, 2.5]], KEPT = ['the sliding door', 'the back door', 'the gate by the sliding door', 'the left gate', 'the water main'];
+const inWay = ({ x, z, a, b }) => KEPT.filter((_, i) => { const [x0, x1, z0, z1] = KEEP[i]; return x - a < x1 && x + a > x0 && z - b < z1 && z + b > z0; });
+/* open air between the round crown of a tree and the gazebo roof, less than zero where they meet */
+const crownGap = (p, g = S.gz) => Math.hypot(Math.max(0, Math.abs(p.x - g.x) - halfX(g)), Math.max(0, Math.abs(p.z - g.z) - halfZ(g))) - ITEMS[p.t].w / 2;
+/* a big tree has room when its crown is inside the yard, off the house, the roof, the doors and the gates, and clear of other tall things */
+const crownRoom = (p, others) => { const q = standing(p); return q.x - q.a > YARD.left + .15 && q.x + q.a < YARD.right(q.z) - .15 && q.z - q.b > offHouse(p) - .01 && q.z + q.b < YARD.back - .15 && crownGap(p) > .5 && !inWay(q).length && !others.some(o => touching(p, o)); };
+/* the open spot nearest to where a look wants a big tree. Spots by a fence come first, which leaves the middle of the yard free */
+function settle(t, x, z, others) {
+  let best = null, bd = 1e9; for (let i = -37.5; i < 16; i += .5) for (let j = 2; j < 31.5; j += .5) { const near = Math.min(i - YARD.left, YARD.right(j) - i, YARD.back - j) - PLANTS[t].w / 2, D = Math.hypot(i - x, j - z) + 2 * Math.max(0, near - 1.5); if (D >= bd) continue; const p = { t, x: i, z: j, r: 0, look: 1 }; if (crownRoom(p, others)) { best = p; bd = D; } }
+  return best;
+}
 const roomy = (p, room = .5) => {
   const d = ITEMS[p.t], [a, b] = box(p), over = (x0, x1, z0, z1) => p.x - a < x1 && p.x + a > x0 && p.z - b < z1 && p.z + b > z0, m = d.hot ? 3 : .2;
   if (p.x - a < YARD.left + m || p.x + a > YARD.right(p.z) - m || p.z - b < m || p.z + b > YARD.back - m || KEEP.some(k => over(...k)) || over(S.gz.x - halfX(S.gz) - .8, S.gz.x + halfX(S.gz) + .8, S.gz.z - halfZ(S.gz) - .8, S.gz.z + halfZ(S.gz) + .8)) return false;
@@ -2193,10 +2360,11 @@ function freeSpot(t, fenceOnly = false) {
   const d = PLANTS[t], gx = halfX(S.gz), gz = halfZ(S.gz);
   if (d.wall) { for (const run of fenceRuns()) for (let s = run.a; s <= run.b; s += .25) { const me = hangOn({ t, x: run.at(s, .2)[0], z: run.at(s, .2)[1] }); if (!placed.some(p => touching(p, me))) return me; } return null; }
   for (const run of fenceRuns()) for (let s = run.a + d.w / 2; s <= run.b - d.w / 2; s += .2) {
-    if (run.skip.some(([p, q]) => s + d.w / 2 > p && s - d.w / 2 < q)) continue; const [x, z] = run.at(s, d.d / 2 + .25), me = { t, x: +x.toFixed(2), z: +z.toFixed(2), r: run.r }, [a, b] = box(me);
+    if (!(d.w > 5) && run.skip.some(([p, q]) => s + d.w / 2 > p && s - d.w / 2 < q)) continue; const [x, z] = run.at(s, d.d / 2 + .25), me = { t, x: +x.toFixed(2), z: +z.toFixed(2), r: run.r }, [a, b] = box(me);
+    if (d.big) { if (crownRoom(me, placed)) return me; continue; }
     if (Math.abs(x - S.gz.x) < gx + a - 1 && Math.abs(z - S.gz.z) < gz + b - 1) continue; if (!placed.some(p => touching(p, me))) return me;
   }
-  if (!fenceOnly) for (let z = 27; z > 4; z -= 1.5) for (let x = 13; x > -35; x -= 1.5) { const me = { t, x, z, r: 0 }; if ((Math.abs(x - S.gz.x) > gx + 2 || Math.abs(z - S.gz.z) > gz + 2) && !placed.some(p => touching(p, me))) return me; }
+  if (!fenceOnly) for (let z = 27; z > 4; z -= 1.5) for (let x = 13; x > -35; x -= 1.5) { const me = { t, x, z, r: 0 }; if (d.big ? crownRoom(me, placed) : (Math.abs(x - S.gz.x) > gx + 2 || Math.abs(z - S.gz.z) > gz + 2) && !placed.some(p => touching(p, me))) return me; }
   return null;
 }
 const byHand = t => { if (t === 'solar') { S.solar.gap = 0; S.solar.on = true; } };       // from now on the lights stay exactly where they are put
@@ -2241,8 +2409,8 @@ function showGhost(e) { const g = ground(aim(e)); ghost.visible = !!g; if (g) { 
 function turnSel() { if (!sel) return; if (sel.kind === 'gazebo') return spin(); remember(); const p = S.plants[sel.i], ride = riders(sel.i); if (PLANTS[p.t]?.wall) return; p.r = (p.r + step(p.t)) % (2 * Math.PI); carry(ride, worldOf(p)); moved(); }
 function spin() { if (slide) return; const r = turned90(S.gz) ? 0 : Math.PI / 2; sendGazebo({ x: S.gz.x, z: S.gz.z, r }, 'own'); }
 function dropSel() { if (sel?.kind !== 'plant') return; remember(); byHand(S.plants[sel.i].t); S.plants.splice(sel.i, 1); select(null); plantsChanged(true); }
-function copySel() { if (sel?.kind !== 'plant') return; const p = placed[sel.i], d = ITEMS[p.t], c = freeSpot(p.t) ?? p; if (isLamp(p) && placed.filter(isLamp).length >= LAMP.max) return; let q = c; if (Math.min(YARD.back - p.z, p.x - YARD.left, YARD.right(p.z) - p.x) > 4) { const beside = snap({ ...p, x: p.x + (isLamp(p) ? 3 : 2 * box(p)[0] + .3) }); if (!THINGS[p.t] || d.flat || roomy(beside, .1)) q = beside; } select({ kind: 'plant', i: addPlant(q) }); }
-function nudge(dx, dz) { if (!sel) return; if (!nudge.t) remember(); clearTimeout(nudge.t); nudge.t = setTimeout(() => { nudge.t = 0; }, 900); if (sel.kind === 'gazebo') { S.gz.x += dx; S.gz.z += dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); spotsUI(); facts(); moved(); } else { const ride = riders(sel.i), w = placed[sel.i], p = { t: w.t, x: w.x + dx, z: w.z + dz, r: w.r }, [a, b] = box(p); if (PLANTS[p.t]?.wall) Object.assign(p, hangOn(p)); else p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); if (!PLANTS[p.t]?.wall) p.z = clamp(p.z, b + .2, YARD.back - b - .2); byHand(p.t); S.plants[sel.i] = p; carry(ride, p); moved(); } undoUI(); save(); }
+function copySel() { if (sel?.kind !== 'plant') return; const p = placed[sel.i], d = ITEMS[p.t], free = freeSpot(p.t), c = free ?? p; if (isLamp(p) && placed.filter(isLamp).length >= LAMP.max) return; if (d.big && !free) return tip(`No open spot is big enough for another ${lower(p.t)}. Move or remove something first`); let q = c; if (!d.big && Math.min(YARD.back - p.z, p.x - YARD.left, YARD.right(p.z) - p.x) > 4) { const beside = snap({ ...p, x: p.x + (isLamp(p) ? 3 : 2 * box(p)[0] + .3) }); if (!THINGS[p.t] || d.flat || roomy(beside, .1)) q = beside; } select({ kind: 'plant', i: addPlant(q) }); }
+function nudge(dx, dz) { if (!sel) return; if (!nudge.t) remember(); clearTimeout(nudge.t); nudge.t = setTimeout(() => { nudge.t = 0; }, 900); if (sel.kind === 'gazebo') { S.gz.x += dx; S.gz.z += dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); spotsUI(); facts(); moved(); } else { const ride = riders(sel.i), w = placed[sel.i], p = { t: w.t, x: w.x + dx, z: w.z + dz, r: w.r }, [a, b] = box(p); if (PLANTS[p.t]?.wall) Object.assign(p, hangOn(p)); else p.x = clamp(p.x, YARD.left + a + .2, YARD.right(p.z) - a - .2); if (!PLANTS[p.t]?.wall) p.z = clamp(p.z, b + offHouse(p), YARD.back - b - .2); byHand(p.t); S.plants[sel.i] = p; carry(ride, p); moved(); } undoUI(); save(); }
 
 let down = null;
 stage.addEventListener('pointerdown', e => {
@@ -2298,8 +2466,8 @@ const undoUI = () => { for (const b of document.querySelectorAll('.undo')) b.dis
 const panelUI = () => { plantUI(); thingsUI(); solarUI(); if (tab === 'list') listUI(); };
 /* cards for things that can be added, with buttons above to show one kind at a time */
 function cards(id, all, kinds) {
-  $(id).innerHTML = Object.entries(all).map(([t, p]) => `<button type="button" id="add-${t}" data-t="${t}" data-kind="${p.kind}"><img data-thumb="${t}" alt=""><span>${p.name}</span><small>${PLANTS[t] ? `${p.h.toFixed(1)} ft tall` : `${p.w.toFixed(1)} × ${p.d.toFixed(1)} ft`}</small><small>from ${dollars(SHOP[t].cost[0])}</small><em></em></button>`).join('');
-  const c = document.querySelector(`[data-for=${id}]`), show = k => { for (const b of c.children) b.setAttribute('aria-pressed', b.dataset.k === k); for (const b of $(id).children) b.hidden = k !== 'all' && b.dataset.kind !== k; };
+  $(id).innerHTML = Object.entries(all).map(([t, p]) => `<button type="button" id="add-${t}" data-t="${t}" data-kind="${p.kind}"><img data-thumb="${t}" alt=""><span>${p.name}</span><small>${PLANTS[t] ? `${p.h.toFixed(1)} ft tall` : `${p.w.toFixed(1)} × ${p.d.toFixed(1)} ft`}</small>${p.big ? `<small>${+p.w.toFixed(1)} ft wide</small>` : ''}<small>from ${dollars(SHOP[t].cost[0])}</small><em></em></button>`).join('');
+  const c = document.querySelector(`[data-for=${id}]`), show = k => { for (const b of c.children) b.setAttribute('aria-pressed', b.dataset.k === k); for (const b of $(id).children) b.hidden = k !== 'all' && !b.dataset.kind.split(' ').includes(k); };
   c.innerHTML = Object.entries({ all: 'All', ...kinds }).map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join(''); c.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); }; show('all');
 }
 function counts(id) { const n = {}; for (const p of S.plants) n[p.t] = (n[p.t] || 0) + 1; for (const b of $(id).children) { const k = n[b.dataset.t] || 0, on = placing === b.dataset.t; b.setAttribute('aria-pressed', on); b.lastChild.textContent = k; b.lastChild.hidden = !k; } }
@@ -2307,15 +2475,24 @@ function plantUI() {
   if (!$('palette').children.length) { cards('palette', PLANTS, PLANTKINDS); $('looks').innerHTML = Object.entries(STYLES).map(([k, s]) => `<button type="button" data-look="${k}" title="${s.note}"><span class="trio">${s.show.map(t => `<img data-thumb="${t}" alt="">`).join('')}</span><span>${s.name}</span></button>`).join(''); }
   const c = S.plants.filter(p => PLANTS[p.t]).length; $('count').textContent = c === 1 ? '1 plant in the yard' : `${c} plants in the yard`; counts('palette');
   $('pots').textContent = S.plants.some(p => p.g) ? 'Remove pots at the gazebo' : 'Add pots at the gazebo'; $('clear').disabled = !c; undoUI();
+  /* big trees: anything about where they stand, and what holds them up, that needs a second look */
+  const said = new Set(), big = placed.filter(p => PLANTS[p.t]?.big);
+  for (const p of big) {
+    const d = PLANTS[p.t], The = `The ${lower(p.t)}`, foot = inWay(standing(p, true)), over = inWay(standing(p)).filter(w => !foot.includes(w) && w !== KEPT[4]);
+    if (crownGap(p) < 0) said.add(`${The} runs into the gazebo roof. Keep its trunk ${Math.ceil(d.w / 2 + .5)} ft or more from the edge of the roof.`);
+    for (const w of foot) said.add(`${The} is in the way of ${w}.`); if ((d.clear || 0) < 6.5) for (const w of over) said.add(`${The} hangs low in front of ${w}.`);
+  }
+  if (big.length) said.add(big.some(p => PLANTS[p.t].w > 6) ? 'Big trees need weight, because nothing can be bolted to this concrete. A crown 10 ft wide needs roughly 700 to 900 lb at its foot in a 40 mph gust, and a 30 in planter full of gravel weighs about 600 lb. Ask the maker for its number.' : 'Tall, slim trees need weight too. A 12 ft one needs roughly 400 lb at its foot in a 40 mph gust, and a 24 in planter full of gravel weighs about 300 lb. Ask the maker for its number.');
+  $('treenotes').innerHTML = [...said].map(t => `<li>${t}</li>`).join('');
 }
 /* items: how many, and anything about where they stand that needs a second look */
 function thingsUI() {
   if (!$('itembox').children.length) cards('itembox', THINGS, THINGKINDS); counts('itembox'); const own = placed.filter(p => THINGS[p.t]), n = own.length, said = new Set(); $('thingcount').textContent = n ? n === 1 ? '1 item in the yard' : `${n} items in the yard` : 'Nothing added yet';
   for (const p of own) {
-    const d = THINGS[p.t], q = standing(p, true), The = `The ${lower(p.t)}`, over = ([x0, x1, z0, z1]) => q.x - q.a < x1 && q.x + q.a > x0 && q.z - q.b < z1 && q.z + q.b > z0, are = /s$/.test(d.name) ? 'are' : 'is', roof = Math.abs(p.x - S.gz.x) < halfX(S.gz) + q.a && Math.abs(p.z - S.gz.z) < halfZ(S.gz) + q.b;
+    const d = THINGS[p.t], q = standing(p, true), The = `The ${lower(p.t)}`, are = /s$/.test(d.name) ? 'are' : 'is', roof = Math.abs(p.x - S.gz.x) < halfX(S.gz) + q.a && Math.abs(p.z - S.gz.z) < halfZ(S.gz) + q.b;
     if (d.hot) { const [gap, what] = [[q.z - q.b, 'house'], [YARD.back - q.z - q.b, 'fence'], [q.x - q.a - YARD.left, 'fence'], [YARD.right(q.z) - q.x - q.a, 'fence']].sort((a, b) => a[0] - b[0])[0]; if (roof) said.add(`${The} ${are} under the gazebo roof. Keep heat and flames out in the open.`); else if (gap < 3) said.add(`${The} ${are} ${gap.toFixed(1)} ft from the ${what}. Leave at least 3 ft, and 10 ft if you can: vinyl warps in the heat.`); }
     else if (roof && d.h > GZ.clear) said.add(`${The} ${are} too tall for the gazebo.`);
-    if (!d.flat) KEEP.forEach((k, i) => { if (over(k)) said.add(`${The} ${are} in the way of ${['the sliding door', 'the back door', 'the gate by the sliding door', 'the left gate', 'the water main'][i]}.`); });
+    if (!d.flat) for (const w of inWay(q)) said.add(`${The} ${are} in the way of ${w}.`);
     if (p.t === 'hottub') said.add('A full hot tub weighs about 4,000 lb and usually needs a 240 V line. Have the slab and the wiring checked.');
   }
   $('cautions').innerHTML = [...said].map(t => `<li>${t}</li>`).join('');
@@ -2369,10 +2546,11 @@ function portraits() { waiting.push('solar', ...Object.keys(PLANTS), ...Object.k
 /* ---- shopping list ------------------------------------------------------------------------------------------- */
 const GROUPS = { plants: 'Artificial plants', lights: 'Lights', items: 'Items and furniture' };
 const dollars = v => '$' + Math.round(v).toLocaleString('en-US'), priceText = ([a, b], n = 1) => a === b ? dollars(a * n) : `${dollars(a * n)} to ${dollars(b * n)}`;
-/* planters for the plants that ship in a small pot, grouped by shape, size and color */
+/* planters for the plants that ship in a small pot or on a steel plate, grouped by shape, size and color */
+const potSize = (shape, w) => ({ large: 'about 24 in across and 20 in tall', big: 'about 30 in across and 24 to 34 in tall', giant: 'about 36 in across and 30 to 34 in tall', trough: w > 33 ? '36 to 40 in long, 11 to 14 in wide, about 12 in tall' : 'about 30 in long, 10 to 12 in wide, about 12 in tall' })[shape] ?? `${w < 18 ? '15 to 17' : w < 21 ? '18 to 20' : '22 to 24'} in across, about ${w < 21 ? 13 : 14} in tall`;
 function potGroups(plants) {
   const by = {}; for (const { t, n } of plants) {
-    if (!POTS[t]) continue; const [shape, w, h, color, d = w] = POTS[t], size = shape === 'trough' ? w > 33 ? '36 to 40 in long, 11 to 14 in wide, about 12 in tall' : 'about 30 in long, 10 to 12 in wide, about 12 in tall' : `${w < 18 ? '15 to 17' : w < 21 ? '18 to 20' : '22 to 24'} in across, about ${w < 21 ? 13 : 14} in tall`;
+    if (!POTS[t]) continue; const [shape, w, h, color, d = w] = POTS[t], size = potSize(shape, w);
     const g = by[shape + size + color] ??= { shape, size, color, w, h, d, n: 0, of: [] }; g.n += n; g.of.push(t);
   }
   return Object.values(by).sort((a, b) => b.n - a.n);
@@ -2415,9 +2593,10 @@ function pictures(list) {
   const at = h => { day.set('spring', h); glow(); renderer.shadowMap.needsUpdate = true; for (const s of GL.spots) s.shadow.needsUpdate = true; };
   const yard = (p, t, fov, w, h, up) => { const c = new THREE.PerspectiveCamera(fov, w / h, up ? 300 : .3, 1600); c.position.copy(p); if (up) c.up.copy(up); c.lookAt(t); if (p.z < .1 && renderer.shadowMap.needsUpdate) { house.visible = true; shoot(scene, c, w, h); } house.visible = p.z >= .1 || !!up; shoot(scene, c, w, h); return c; };
   /* over the back right corner, where the whole yard and both doors show */
-  const c0 = V3(17.5, 15, 34), c1 = V3(-14, 0, 10), [d0, d1, d2] = VIEWS.door[2]();
-  at(10.4); yard(c0, c1, 56, 1560, 860); out.day = jpg(); yard(d0, d1, d2, 960, 600); out.door = jpg();
-  at(12.6); out.plan = plan3(list, yard, around); at(19.7); yard(c0, c1, 56, 960, 600); out.night = jpg();
+  /* from higher up when a big tree in that corner would fill the picture */
+  const [c0, c1, c2] = placed.some(p => PLANTS[p.t]?.big && PLANTS[p.t].w > 5 && Math.hypot(p.x - 11, p.z - 26) < 11) ? [V3(18, 27, 47), V3(-12.6, 1, 12.4), 41] : [V3(17.5, 15, 34), V3(-14, 0, 10), 56], [d0, d1, d2] = VIEWS.door[2]();
+  at(10.4); yard(c0, c1, c2, 1560, 860); out.day = jpg(); yard(d0, d1, d2, 960, 600); out.door = jpg();
+  at(12.6); out.plan = plan3(list, yard, around); at(19.7); yard(c0, c1, c2, 960, 600); out.night = jpg();
   if (list.some(b => b.t === 'string')) { GL.pend.visible = false; yard(inGazebo(2, 5.6, 3.2), inGazebo(6.2, 5.95, 6.4), 48, 640, 640); out.of.string = jpg(); GL.pend.visible = S.lights.pend; }
   if (list.some(b => b.t === 'pend')) { yard(inGazebo(7.2, 6.2, -1.9), inGazebo(3.6, 6.95, .2), 44, 640, 640); out.of.pend = jpg(); }
   /* every product on its own, in the same soft daylight */
@@ -2530,10 +2709,11 @@ function promptFor(b, sun) {
   const s = b.shop, p = PLANTS[b.t], light = b.group === 'lights', q = THINGS[b.t];
   return [`${b.n === 1 ? 'Find this for my backyard:' : `Find ${b.n} of these for my backyard:`} ${s.ask}.`, `Look: ${s.look}`, `Must have: ${s.must.join('; ')}.`, `Avoid: ${s.avoid.join('; ')}.`,
     p ? `It has to be artificial, made for outdoors and labeled UV-resistant. ${p.wall ? 'It hangs on a vinyl fence' : 'It stands on concrete'}${sun >= 1 ? ` and gets up to ${Math.round(sun)} ${Math.round(sun) === 1 ? 'hour' : 'hours'} of direct sun a day in summer` : ''}.` : light ? `The light should be ${GLOWS[S.lights.color]}. It stays outside all year.` : `It stays outside ${q || !S.show[b.t] ? 'on a concrete patio' : 'under a hardtop gazebo'} all year.${q?.hot ? ' My fence is vinyl, so tell me the clearance its manual asks for.' : ''}`,
+    p?.big && `In its planter it will stand about ${some(p.h)} ft tall, held only by weight. Also tell me the weight its base needs in a 40 and a 60 mph gust, who puts it together, whether each part fits through a 4.4 ft gate, and whether I can return it.`,
     s.tip, b.t === 'solar' && winterSun(), `Give me a low-priced, a middle and a high-quality choice near ${priceText(b.cost)}${b.n > 1 ? ' each' : ''}. For each one: store, link, price today, size, ${p ? 'UV claim' : 'weather rating'}, stock, delivery date, and what differs from the picture.`].filter(Boolean).join(' ');
 }
-const potKind = g => `${g.n} ${g.shape === 'round' ? 'round' : g.n > 1 ? 'long troughs' : 'long trough'}, ${g.color === 'black' ? 'black or charcoal' : g.color}`;
-function potPrompt(b) { return `Find ${b.n} outdoor planters for my artificial plants: ${b.pots.map(g => `${potKind(g)}, ${g.size}`).join('; ')}. Must have: frost and sun resistant material; a drain hole so rain does not collect; room for weight such as sandbags, gravel or pavers, because nothing can be staked into the concrete. Avoid: thin plastic that blows over. Match the colors in the picture. Give me a low-priced, a middle and a high-quality choice for each kind, near ${[['round', 'round ones'], ['trough', 'troughs']].filter(([k]) => b.pots.some(g => g.shape === k)).map(([k, s]) => `${priceText(POTSHOP[k].cost)} each for ${s}`).join(' and ')}. For each one: store, link, price today, inside and outside size, material, stock and delivery date. If a plant is sold in a planter that already looks right, skip its planter and say so.`; }
+const potKind = g => `${g.n} ${g.shape !== 'trough' ? 'round' : g.n > 1 ? 'long troughs' : 'long trough'}, ${g.color === 'black' ? 'black or charcoal' : g.color}`, potKinds = b => Object.keys(POTSHOP).filter(k => b.pots.some(g => g.shape === k));
+function potPrompt(b) { return `Find ${b.n} outdoor planters for my artificial plants: ${b.pots.map(g => `${potKind(g)}, ${g.size}`).join('; ')}. Must have: frost and sun resistant material; a drain hole so rain does not collect; room for weight such as sandbags, gravel or pavers, because nothing can be staked into the concrete.${potKinds(b).some(k => k === 'big' || k === 'giant') ? ' The 30 and 36 in ones hold up tall trees, so they have to be open inside all the way down, with no raised floor, take 600 lb or more of gravel or pavers, and be wide enough at the bottom for a steel base plate.' : ''} Avoid: thin plastic that blows over. Match the colors in the picture. Give me a low-priced, a middle and a high-quality choice for each kind, near ${potKinds(b).map(k => `${priceText(POTSHOP[k].cost)} each for ${POTSHOP[k].say}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. For each one: store, link, price today, inside and outside size, material, stock and delivery date. If a plant is sold in a planter that already looks right, skip its planter and say so.`; }
 
 function shoppingPdf() {
   const list = buyList().filter(b => !S.skip[b.t]); list.forEach((b, i) => { b.no = i + 1; b.sun = PLANTS[b.t] ? sunOn(b.t) : 0; });
@@ -2565,7 +2745,7 @@ function shoppingPdf() {
   /* one card for each product */
   const card = (b, head) => {
     const s = b.shop, pots = b.t === 'pots', w = pots ? W : 352, x = pots ? L : L + 164, about = pots ? [] : pdf.wrap([['Size  ', true], [sizeText(b.t) + '\n'], ...(b.group === 'plants' || THINGS[b.t] || b.t === 'solar' ? [['Place  ', true], [whereText(b.t) + '\n']] : []), ['Price  ', true], [b.n > 1 ? `${priceText(b.cost)} each, ${priceText(b.cost, b.n)} for ${b.n}` : priceText(b.cost)]], w, 9.5), ask = pdf.wrap(pots ? potPrompt(b) : promptFor(b, b.sun), w - 22, 9), askH = ask.length * 12.4 + 28;
-    const refs = pots ? [...new Set(b.pots.map(g => g.shape))].flatMap(k => POTSHOP[k].refs) : s.refs, look = pdf.wrap([['Search for ', true], [(pots ? [['round', 'large outdoor planter drainage hole charcoal'], ['trough', 'fiberglass trough planter outdoor 36 inch']].filter(([k]) => b.pots.some(g => g.shape === k)).map(([, f]) => f) : s.find).map(f => `“${f}”`).join(', ')]], W, 9), seen = refs.flatMap(([n, v, u, ok]) => { const to = pageOf(u), fit = W / pdf.width(to, 8.5), size = fit < 1 && fit > .8 ? 8.5 * fit - .01 : 8.5; return [[pdf.wrap([[n, true, HOT, to], [`${v ? `, $${v.toLocaleString('en-US')}` : ''}, ${ok ? 'in stock that day' : 'came up in search, page not checked'}`]], W, 8.5), 8.5], [pdf.wrap([[to, false, MUTE, to]], W, size), size]]; });
+    const refs = pots ? potKinds(b).flatMap(k => POTSHOP[k].refs) : s.refs, look = pdf.wrap([['Search for ', true], [(pots ? potKinds(b).map(k => POTSHOP[k].find) : s.find).map(f => `“${f}”`).join(', ')]], W, 9), seen = refs.flatMap(([n, v, u, ok]) => { const to = pageOf(u), fit = W / pdf.width(to, 8.5), size = fit < 1 && fit > .8 ? 8.5 * fit - .01 : 8.5; return [[pdf.wrap([[n, true, HOT, to], [`${v ? `, $${v.toLocaleString('en-US')}` : ''}, ${SEEN[ok ?? 0]}`]], W, 8.5), 8.5], [pdf.wrap([[to, false, MUTE, to]], W, size), size]]; });
     const kinds = pots ? pdf.wrap(b.pots.map((g, i) => [`${i ? '\n' : ''}${potKind(g)}: ${g.size}. For: ${g.of.map(lower).join(', ')}.`]), W, 9.5) : [], picH = pots ? W * pics.potsH / 1560 : 150;
     const top = pots ? picH + 8 + kinds.length * 13.5 + 8 + askH : Math.max(picH, about.length * 13.5 + 6 + askH), h = 34 + top + 10 + look.length * 12.4 + 5 + 13 + seen.reduce((a, [l]) => a + l.length * 11, 0) + 14;
     if (pdf.y + h + (head ? 80 : 0) > END) pdf.page(); else if (pdf.y > 60) { pdf.box(L, pdf.y, W, .7, RULE); pdf.y += head ? 26 : 18; }
@@ -2578,7 +2758,7 @@ function shoppingPdf() {
   pdf.page();
   for (const g in GROUPS) {
     const l = list.filter(b => b.group === g); if (!l.length) continue; const head = [GROUPS[g], { plants: 'Each picture shows the plant in its planter. Most trees ship in a small pot, so the planters are listed separately.', lights: `Everything should give the same color of light: ${GLOWS[S.lights.color]}.`, items: 'Each picture is drawn at the size of a real product.' }[g]]; l.forEach((b, i) => card(b, i ? null : head));
-    if (g === 'plants') { const tips = [['Weight. ', 'Sandbags, gravel or pavers for the bottom of every planter. Ask each maker how much its tree needs in wind.'], ['A cover for the soil. ', 'River stones, bark or artificial moss, so the foam and small pot do not show.'], ...(l.some(b => PLANTS[b.t]?.wall) ? [['Fasteners. ', 'Hooks that sit over the top rail of a vinyl fence, or UV-resistant ties. No screws.']] : []), ['Looks real when: ', 'leaves mix several greens and are not shiny, branches bend into shape, heights vary, and the planter is big enough for the plant.']], h = 44 + tips.reduce((a, t) => a + pdf.wrap([[t[0], true], [t[1]]], W, 10).length * 14.2 + 4, 0); if (pdf.y + h > END) pdf.page(); else { pdf.box(L, pdf.y, W, .7, RULE); pdf.y += 18; } h2('Also price these for the plants'); for (const [a, b] of tips) pdf.para([[a, true], [b]], { after: 4 }); }
+    if (g === 'plants') { const big = l.filter(b => PLANTS[b.t]?.big), tips = [['Weight. ', 'Sandbags, gravel or pavers for the bottom of every planter. Ask each maker how much its tree needs in wind.'], ...(big.length ? [['Big trees need far more. ', `Nothing can be bolted down here, so weight has to hold them up. As a rough guide for a 40 mph gust: about 400 lb at the foot of a slim 12 ft tree${big.some(b => PLANTS[b.t].w > 6) ? ', 700 to 900 lb for a crown 10 ft wide and 1,300 lb for the giant shade tree' : ''}. A 60 mph gust needs more than twice that. Full of gravel, a 24 in planter weighs about 300 lb, a 30 in one 600 lb and a 36 in one 1,000 lb. Get the real figure from the maker, and ask how to make the tree safe before a storm.`]] : []), ...(big.some(b => b.shop.refs.some(r => r[3] === 2)) ? [['Made to order. ', 'The biggest trees are built after you order. The pages seen quoted 2 to 4 weeks from one maker and 9 to 12 weeks from another. Order one first to check the color, and ask about returns, because custom trees often cannot be sent back.']] : []), ['A cover for the soil. ', 'River stones, bark or artificial moss, so the foam and small pot do not show.'], ...(l.some(b => PLANTS[b.t]?.wall) ? [['Fasteners. ', 'Hooks that sit over the top rail of a vinyl fence, or UV-resistant ties. No screws.']] : []), ['Looks real when: ', 'leaves mix several greens and are not shiny, branches bend into shape, heights vary, and the planter is big enough for the plant.']], h = 44 + tips.reduce((a, t) => a + pdf.wrap([[t[0], true], [t[1]]], W, 10).length * 14.2 + 4, 0); if (pdf.y + h > END) pdf.page(); else { pdf.box(L, pdf.y, W, .7, RULE); pdf.y += 18; } h2('Also price these for the plants'); for (const [a, b] of tips) pdf.para([[a, true], [b]], { after: 4 }); }
   }
 
   /* how to answer */
@@ -2627,11 +2807,11 @@ $('solar').onchange = e => { S.solar.on = e.target.checked; if (placing) pickUp(
 $('gaps').onchange = e => { remember(); select(null); S.solar.gap = +e.target.value; plantsChanged(true); };
 $('stand').onchange = e => { remember(); select(null); S.solar.pot = e.target.value === 'pot'; S.solar.gap ||= 6; plantsChanged(true); };
 /* more of what already stands along the fence, or the first planting's mix when there is nothing yet */
-$('fill').onclick = () => { remember(); const have = [...new Set(S.plants.filter(p => PLANTS[p.t] && !PLANTS[p.t].wall && !p.g).map(p => p.t))], seq = have.length > 2 ? have : ['hedge', 'cypress', 'hedge', 'bloom', 'hedge', 'olive']; let miss = 0; for (let i = 0; i < 90 && miss < seq.length; i++) { const p = freeSpot(seq[i % seq.length], true); if (p) { S.plants.push(p); placed.push(p); miss = 0; } else miss++; } select(null); plantsChanged(true); };
+$('fill').onclick = () => { remember(); const have = [...new Set(S.plants.filter(p => PLANTS[p.t] && !PLANTS[p.t].wall && !p.g && PLANTS[p.t].w <= 5).map(p => p.t))], seq = have.length > 2 ? have : ['hedge', 'cypress', 'hedge', 'bloom', 'hedge', 'olive']; let miss = 0; for (let i = 0; i < 90 && miss < seq.length; i++) { const p = freeSpot(seq[i % seq.length], true); if (p) { S.plants.push(p); placed.push(p); miss = 0; } else miss++; } select(null); plantsChanged(true); };
 $('pots').onclick = () => { remember(); select(null); S.plants = S.plants.some(p => p.g) ? S.plants.filter(p => !p.g) : [...S.plants, ...gazeboPots()]; plantsChanged(true); };
 $('clear').onclick = () => { remember(); select(null); S.plants = S.plants.filter(p => !PLANTS[p.t]); plantsChanged(true); };
 /* a new look replaces what stands along the fence and keeps everything else, leaving out plants that would stand in an item */
-$('looks').onclick = e => { const b = e.target.closest('button'); if (!b) return; remember(); select(null); const keep = S.plants.filter((p, i) => { const q = placed[i]; return !isLamp(p) && (p.g || !PLANTS[p.t] || Math.min(YARD.back - q.z, q.x - YARD.left, YARD.right(q.z) - q.x) > 4.2); }), at = keep.map(worldOf); S.plants = [...plantStyle(b.dataset.look).filter(p => !at.some(q => touching(p, q))), ...keep, ...S.plants.filter(isLamp)]; plantsChanged(true); };
+$('looks').onclick = e => { const b = e.target.closest('button'); if (!b) return; remember(); select(null); const keep = S.plants.filter((p, i) => { const q = placed[i], d = PLANTS[p.t]; return !isLamp(p) && (p.g || !d || !p.look && Math.min(YARD.back - q.z, q.x - YARD.left, YARD.right(q.z) - q.x) > (d.big ? Math.max(4.2, d.d / 2 + 1.9) : 4.2)); }), at = keep.map(worldOf); S.plants = [...plantStyle(b.dataset.look, at).filter(p => !at.some(q => touching(p, q))), ...keep, ...S.plants.filter(isLamp)]; plantsChanged(true); };
 $('mode').onchange = e => { S.lights.mode = e.target.value; glow(); save(); invalidate(); };
 for (const k of ['string', 'pend']) $(k).onchange = e => { S.lights[k] = e.target.checked; glow(); save(); invalidate(); };
 $('level').oninput = e => { S.lights.level = +e.target.value; glow(); save(); invalidate(); };
