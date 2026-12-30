@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Backyard gazebo planner</title>
 <meta name="claude:search" content="A 3D backyard planner built to scale from a video. Move a 14 by 20 ft hardtop gazebo around a fenced concrete yard, compare five places to put it, add or remove artificial plants and solar lights along the fence, and switch the furniture, curtains and string lights. A slider runs the sun from morning through midday to night. Similar to a landscape design app or a patio visualizer.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 14 16 5l14 9v2H2z' fill='%233b2c23'/%3E%3Cpath d='M5 16h3v12H5zm19 0h3v12h-3z' fill='%233b2c23'/%3E%3Cpath d='M11 21h10v2H11z' fill='%23d2470f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
@@ -36,14 +36,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #views{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:calc(100% - 24px);background:var(--glass);color:var(--ink);border-radius:12px;padding:4px}
 #views::-webkit-scrollbar{display:none}
 #views button{flex:none;min-height:40px;padding:0 13px;border-radius:9px;font-size:15px;font-weight:500;white-space:nowrap}
-#views button:hover{background:var(--soft)}#views span+span{display:none}
+@media(hover:hover){#views button:hover{background:var(--soft)}}#views span+span{display:none}
 @container(max-width:790px){#views span{display:none}#views span+span{display:inline}}
 #views button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
 #labels span{position:absolute;left:0;top:0;padding:2px 8px;border-radius:6px;background:#c8400b;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;will-change:transform}
 #pill{position:absolute;left:0;top:0;display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--glass);color:var(--ink);box-shadow:0 6px 22px rgba(20,12,6,.28);white-space:nowrap}
 #pill b{font-weight:600;font-size:15px;padding:0 8px 0 10px}
 #pill button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border-radius:9px;font-size:15px;font-weight:500}
-#pill button:hover{background:var(--soft)}
+@media(hover:hover){#pill button:hover{background:var(--soft)}}
 #tip{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;align-items:center;gap:10px;max-width:calc(100% - 100px);padding:6px 6px 6px 14px;border-radius:12px;background:var(--glass);color:var(--ink);font-size:15px;line-height:1.3;font-weight:500}
 #tip button{flex:none;min-height:40px;padding:0 14px;border-radius:9px;background:var(--brand);color:var(--onbrand);font-weight:600}
 #compass{position:absolute;right:12px;bottom:12px;width:58px;height:58px;border-radius:50%;background:var(--glass);color:var(--ink);pointer-events:none}
@@ -61,7 +61,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #hour::-webkit-slider-thumb{width:28px;height:66px}
 #marks{position:relative;height:44px}
 #marks button{position:absolute;top:0;translate:-50% 0;height:44px;padding:0 6px;font-size:15px;font-weight:600;color:var(--mute);white-space:nowrap}
-#marks button:hover,#marks button[aria-pressed=true]{color:var(--ink)}
+@media(hover:hover){#marks button:hover{color:var(--ink)}}#marks button[aria-pressed=true]{color:var(--ink)}
 #marks button[aria-pressed=true]{text-decoration:underline;text-decoration-color:var(--hot);text-decoration-thickness:3px;text-underline-offset:6px}
 
 /* panel */
@@ -75,7 +75,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--soft);font-size:15px;font-weight:600}
-.btn:hover{background:var(--line)}
+@media(hover:hover){.btn:hover{background:var(--line)}}
 .btn[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
 .btn img{width:34px;height:34px;margin:0 -2px 0 -6px;border-radius:8px;background:light-dark(transparent,#d9d0c7)}
 .btn.link{background:none;padding:0;color:var(--mute);text-decoration:underline;text-underline-offset:4px;font-weight:500}
@@ -89,7 +89,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 #spots{display:grid;gap:2px;margin:0 -10px}
 #spots label{display:grid;grid-template-columns:52px minmax(0,1fr);gap:2px 12px;padding:10px;border-radius:12px;cursor:pointer;position:relative;align-items:start}
-#spots label:hover{background:var(--soft)}
+@media(hover:hover){#spots label:hover{background:var(--soft)}}
 #spots label:has(:checked){background:var(--brand);color:var(--onbrand)}
 #spots label:has(:checked) small{color:inherit;opacity:.86}
 #spots label:has(:focus-visible){outline:3px solid var(--hot);outline-offset:-3px}
@@ -108,7 +108,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
 .palette{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
 .palette button{position:relative;display:grid;justify-items:center;gap:2px;padding:8px 4px 10px;border-radius:12px;background:var(--soft);text-align:center;font-size:14px;line-height:1.25;font-weight:600}
-.palette button:hover{background:var(--line)}
+@media(hover:hover){.palette button:hover{background:var(--line)}}
 .palette button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
 .palette button[aria-pressed=true] small{color:inherit;opacity:.86}
 .palette small{font-size:13px;font-weight:400}
@@ -119,14 +119,14 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .palette .trio img{width:54px;height:58px;margin:0 -8px;background:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:38px;padding:0 12px;border-radius:9px;background:var(--soft);font-size:14px;font-weight:600}
-.chips button:hover{background:var(--line)}.chips button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
+@media(hover:hover){.chips button:hover{background:var(--line)}}.chips button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
 .buy{padding:3px 0}.buy img{flex:none;width:48px;height:48px;border-radius:10px;background:light-dark(#f5f1ed,#d9d0c7)}
 .buy>span{flex:1;min-width:0}.buy a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute);font-size:13px}.buy a:hover{color:var(--ink)}.buy b{display:block;font-weight:600;line-height:1.3}.buy small{display:block}.buy:has(input:not(:checked))>:not(input){opacity:.5}
 #wish{width:100%;min-height:84px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;font-size:15px;resize:vertical}
 #wish::placeholder{color:var(--mute)}
 #save{position:sticky;bottom:-26px;margin:0 -20px -26px;padding:12px 20px 16px;background:var(--bg);border-top:1px solid var(--line);display:grid;gap:8px}
 #total b{display:block;font-size:18px;line-height:1.25;font-variant-numeric:tabular-nums}
-#pdf{background:var(--brand);color:var(--onbrand)}#pdf:hover{opacity:.9}#pdf:disabled{opacity:.45}#pdfdone:empty{display:none}#pdfdone a{color:inherit;font-weight:600}
+#pdf{background:var(--brand);color:var(--onbrand)}@media(hover:hover){#pdf:hover{opacity:.9}}#pdf:disabled{opacity:.45}#pdfdone:empty{display:none}#pdfdone a{color:inherit;font-weight:600}
 .palette em{position:absolute;right:7px;top:7px;font-style:normal;font-size:13px;line-height:20px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
 
 .check{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer}
@@ -151,19 +151,136 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
  #time{padding:10px 16px 2px;border-top:0}
  #sky{height:54px}#hour::-webkit-slider-thumb{height:54px}
 }
-@media(max-width:560px){
- #views{gap:1px}#views button{padding:0 8px}
- #time{grid-template-columns:auto minmax(0,1fr)}#seasons{grid-column:1/-1;grid-row:3}
- #play{width:44px;height:44px}#clock{font-size:22px}#marks{height:38px}#marks button{height:38px;font-size:14px;padding:0 2px}
- .seg label{min-height:38px}#pill b{display:none}#compass{width:48px;height:48px}
- #tip{max-width:calc(100% - 16px);bottom:8px;width:max-content}#compass.away{display:none}
-}
 @media(max-height:560px) and (min-width:640px){
  #app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) 300px;grid-template-areas:"stage panel" "time panel"}#panel{border-top:0;border-left:1px solid var(--line)}
  #sky{height:40px}#marks{height:32px}#marks button{height:32px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* phones: the yard fills the screen, and everything else floats over it within reach of a thumb. The script in the head sets .phone,
+   and .side when the phone is held sideways. #app says what is going on: data-sheet closed, half or full, data-mode pick or place, data-tab */
+#sheet{display:contents}#grip,#more,#oops,#night,#tabs svg,.touch,.phone .mouse{display:none}.phone .touch{display:inline}.phone p.touch{display:block}
+.phone{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--bar:calc(60px + var(--sb));--half:274px;--go:.36s cubic-bezier(.32,.72,0,1);--lift:0 2px 14px rgba(20,12,6,.24);--dock:0 -4px 28px rgba(20,12,6,.26)}
+.phone body{position:fixed;inset:0;height:auto;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.phone textarea{-webkit-user-select:text;user-select:text}
+.phone body{touch-action:manipulation}
+.phone img:not([src]){visibility:hidden}
+.phone h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.phone #app{display:block;position:relative;overflow:hidden;overflow:clip}
+.phone #stage{position:absolute;inset:0}
+.phone #stage::after{content:"";position:absolute;inset:0;background:rgba(20,12,6,.5);opacity:0;pointer-events:none;transition:opacity .3s}
+.phone [data-sheet=full] #stage::after{opacity:1;pointer-events:auto}
+
+.phone #views{left:calc(10px + var(--sl));right:calc(10px + var(--sr));top:calc(10px + var(--st));width:auto;max-width:500px;margin:0 auto;gap:0;padding:4px;border-radius:16px;box-shadow:var(--lift)}
+.phone #views button{flex:1 0 auto;min-height:42px;padding:0 6px;border-radius:12px}
+@media(max-width:345px){.phone #views{left:6px;right:6px;padding:4px 2px}.phone #views button{padding:0 5px;font-size:14px}}
+.phone #views span{display:none}.phone #views span+span{display:inline}
+.phone #oops,.phone #compass{position:absolute;top:calc(70px + var(--st));bottom:auto;width:46px;height:46px;border-radius:50%;background:var(--glass);color:var(--ink);box-shadow:var(--lift)}
+.phone #compass{left:calc(10px + var(--sl));right:auto}
+.phone #oops{right:calc(10px + var(--sr));display:grid;place-items:center;transition:opacity .2s,scale .2s}
+.phone #oops:disabled{opacity:0;scale:.6;pointer-events:none}
+.phone #labels span{font-size:13px}
+
+/* the sun, always at hand. The season and four times of day unfold from the clock */
+.phone #time{position:absolute;z-index:1;left:calc(10px + var(--sl));right:calc(10px + var(--sr));bottom:calc(10px + var(--bar));max-width:560px;margin:0 auto;padding:5px;border:0;border-radius:28px;background:var(--glass);box-shadow:var(--lift);grid-template-columns:auto minmax(0,1fr) auto 26px;gap:0;transition:transform var(--go),opacity .2s,visibility 0s}
+.phone #now,.phone #daybar{display:contents}
+.phone #play{grid-area:4/1;width:46px;height:46px;margin-right:7px}
+.phone #sky{grid-area:4/2;height:46px;border-radius:23px;touch-action:none;cursor:ew-resize}
+.phone #hour{pointer-events:none}
+.phone #clock{grid-area:4/3;min-width:78px;font-size:16px;text-align:right}
+.phone #more{grid-area:4/3/5/5;z-index:1;display:flex;align-items:center;justify-content:flex-end;height:46px;padding-right:4px;border-radius:14px;color:var(--mute)}
+.phone #more svg{transition:rotate .25s}.phone .open #more svg{rotate:180deg}
+.phone #sun,.phone #marks,.phone #seasons{display:none}
+.phone .open #seasons{display:flex;grid-area:1/1/2/-1;margin:0 0 6px;border-radius:22px}.phone .open #seasons label{min-height:42px;border-radius:19px}
+.phone .open #marks{display:grid;grid-area:2/1/3/-1;grid-template-columns:repeat(4,1fr);height:auto}
+.phone #marks button{position:static;translate:none;height:44px;padding:0;font-size:15px}
+.phone .open #sun{display:block;grid-area:3/1/4/-1;margin:-2px 0 8px;text-align:center;font-size:14px}
+
+/* tabs along the bottom */
+.phone #panel{display:contents}
+.phone #panel header{display:block;position:absolute;z-index:3;left:0;right:0;bottom:0;height:var(--bar);padding:0 calc(4px + var(--sr)) 0 calc(4px + var(--sl));background:var(--bg);border-top:1px solid var(--line);transition:transform var(--go),visibility 0s}
+.phone #tabs{height:60px;max-width:560px;margin:0 auto;border:0}
+.phone #tabs button{flex:1 1 0;display:grid;justify-items:center;align-content:center;gap:2px;min-height:0;margin:0;padding:0;border:0;font-size:12px;line-height:1.3}
+.phone #tabs svg{display:block;width:27px;height:27px;stroke-width:1.8}
+.phone #tabs button[aria-selected=true]{color:var(--hot)}
+
+/* the sheet over the yard. Half open, the cards make one row to swipe through, so most of the yard stays in view */
+.phone #sheet{position:absolute;z-index:2;left:0;right:0;bottom:var(--bar);display:flex;flex-direction:column;max-width:700px;margin:0 auto;background:var(--bg);border-radius:22px 22px 0 0;box-shadow:var(--dock);visibility:hidden;transform:translateY(105%);transition:transform var(--go),visibility 0s .36s}
+.phone #app:not([data-sheet=closed]) #sheet{visibility:visible;transition:transform var(--go)}
+.phone #sheet.held{visibility:visible!important;transition:none!important}
+.phone #grip{flex:none;position:relative;display:flex;align-items:center;gap:10px;height:62px;padding:15px 8px 0 16px;touch-action:none;cursor:grab}
+.phone #grip::before{content:"";position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:light-dark(#cfc5bb,#5a4d44)}
+.phone #grip h2{flex:1;font-size:20px}
+.phone #part{flex:0 1 290px;margin-right:auto}.phone #part label{flex:1 1 0;min-height:40px}
+.phone #app:not([data-tab=plants]) #part,.phone [data-tab=plants] #sheetname{display:none}
+.phone #shut{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;color:var(--mute)}
+.phone .pane{flex:1 1 auto;min-height:0;padding:4px 16px 22px;gap:18px;scrollbar-width:none}.phone .pane::-webkit-scrollbar{display:none}
+.phone .pane .undo,.phone .palette+.small,.phone #gazebo>.group:first-child h2,.phone .one h2,.phone .whole h2{display:none}
+.phone .about{order:5}.phone .about h2{font-size:16px}
+.phone #plants[data-part=whole] .one,.phone #plants[data-part=one] .whole{display:none}
+.phone :is(.chips,.palette,#spots,.whole .btns){margin:0 -16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}.phone :is(.chips,.palette,#spots,.whole .btns)::-webkit-scrollbar{display:none}
+.phone :is(.chips,.whole .btns){flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain}
+.phone .chips button{flex:none;min-height:42px;padding:0 15px;border-radius:21px;font-size:15px}
+.phone .whole .btn{flex:none}
+.phone .palette{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.phone .palette button{border-radius:14px}.phone .palette button:active,.phone .btn:active,.phone .chips button:active{background:var(--line)}
+.phone .looks{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
+.phone #spots{margin:0 -16px;padding:0 16px;gap:8px}
+.phone #spots label{background:var(--soft);border-radius:14px;padding:11px 12px;align-items:center;align-content:start}.phone #spots label:has(:checked){background:var(--brand)}
+.phone #spots span{display:contents}.phone #spots small{grid-column:1/-1;font-size:13.5px;line-height:1.35}
+.phone [data-sheet=half] :is(.palette,#spots){display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+.phone [data-sheet=half] :is(.palette button,#spots label){flex:none;scroll-snap-align:start}
+.phone [data-sheet=half] .palette button{width:112px;padding:7px 4px 8px;line-height:1.2}.phone [data-sheet=half] .palette img{height:60px}.phone [data-sheet=half] .palette small{font-size:12.5px;line-height:1.3}.phone [data-sheet=half] .palette small+small:not(:nth-last-child(2)){display:none}
+.phone [data-sheet=half] .looks button{width:146px}.phone .palette .trio img{height:58px}
+.phone [data-sheet=half] #spots label{width:264px}
+.phone #night{display:flex}
+.phone #wish{font-size:16px}.phone #level{height:44px;margin:-4px 0}
+.phone .buy a{margin:-9px 0 -11px;padding:9px 0 11px;-webkit-touch-callout:default}       /* more to tap than there is to see */
+.phone #save{position:sticky;bottom:-22px;margin:0 -16px -22px;padding:12px 16px;grid-template-columns:1fr auto;align-items:center}.phone #total b{font-size:17px}.phone #pdf{min-height:50px;padding:0 20px;border-radius:14px}.phone #pdfdone{grid-column:1/-1}
+
+/* whatever is selected, or about to be added, takes the place of the tabs */
+.phone :is(#pill,[data-mode=place] #tip){left:0;right:0;top:auto;bottom:0;translate:none;transform:none!important;max-width:none;width:auto;padding:14px 14px calc(14px + var(--sb));border-radius:22px 22px 0 0;background:var(--bg);box-shadow:var(--dock);white-space:normal;animation:dock var(--go)}
+@keyframes dock{from{translate:0 100%}}
+.phone #pill{flex-wrap:wrap;gap:10px 8px}
+.phone .who{flex:1 0 100%;display:flex;align-items:center;gap:12px;min-height:52px}
+.phone .who img,.phone #tip img{flex:none;width:52px;height:52px;border-radius:12px;background:light-dark(#f5f1ed,#d9d0c7)}.phone .who>svg{width:34px;height:34px;margin:0 9px}
+.phone .who span{flex:1}.phone #pill b{display:block;padding:0;font-size:18px;line-height:1.25}.phone .who small{display:block;line-height:1.3}.phone .who small.warn{color:var(--hot);font-weight:500}
+.phone #pill>button{flex:1 1 0;justify-content:center;min-height:52px;border-radius:14px;background:var(--soft);font-size:16px;font-weight:600}.phone #pill>button:active{background:var(--line)}
+.phone :is(.who button,[data-mode=place] #tip button){flex:none;justify-content:center;min-height:48px;padding:0 20px;border-radius:14px;background:var(--brand);color:var(--onbrand);font-size:16px;font-weight:600}
+.phone #tip{left:10px;right:10px;translate:none;bottom:calc(80px + var(--bar));width:fit-content;max-width:min(500px,calc(100% - 20px));margin:0 auto;padding:10px 10px 10px 16px;border-radius:18px;box-shadow:var(--lift);animation:say .3s}
+@keyframes say{from{opacity:0;translate:0 12px}}
+.phone #tip span{flex:1;display:flex;align-items:center;gap:12px}
+.phone [data-mode=place] #tip{font-size:17px;line-height:1.3;font-weight:600}
+.phone [data-mode=pick] #tip{bottom:calc(150px + var(--sb))}
+.phone :is([data-mode=pick],[data-mode=place]) #panel header{transform:translateY(100%);visibility:hidden;transition:transform var(--go),visibility 0s .36s}
+.phone :is([data-mode=pick],[data-mode=place],[data-sheet=half],[data-sheet=full]) #time{transform:translateY(160%);opacity:0;visibility:hidden;transition:transform var(--go),opacity .2s,visibility 0s .36s}
+/* lights are for the evening, so the sun stays within reach */
+.phone [data-sheet=half][data-tab=lights]:not([data-mode=pick],[data-mode=place]) #time{transform:translateY(calc(-1*var(--half)));opacity:1;visibility:visible;transition:transform var(--go),opacity .2s}
+
+/* held sideways: tabs down the right edge, and the sheet comes in beside them */
+.side{--rail:calc(78px + var(--sr))}
+.side #views{left:calc(10px + var(--sl));right:auto;margin:0;width:380px;max-width:calc(100% - var(--rail) - 20px - var(--sl))}
+.side #oops{right:calc(10px + var(--rail))}
+.side #panel header{left:auto;top:0;width:var(--rail);height:auto;padding:var(--st) var(--sr) var(--sb) 0;border:0;border-left:1px solid var(--line)}
+.side #tabs{flex-direction:column;height:100%;max-width:none}
+.side #time{bottom:calc(10px + var(--sb));right:calc(10px + var(--rail));margin:0;max-width:470px}
+.side #sheet{left:auto;right:var(--rail);top:0;bottom:0;width:min(370px,50vw);margin:0;padding:var(--st) 0 var(--sb);border-radius:22px 0 0 22px;transform:translateX(105%)}.side #app:not([data-sheet=closed]) #sheet{transform:none}
+.side #grip{height:56px;padding-top:4px;touch-action:auto;cursor:default}.side #grip::before{display:none}
+.side :is(#pill,[data-mode=place] #tip){left:calc(10px + var(--sl));right:calc(10px + var(--rail));bottom:calc(10px + var(--sb));width:fit-content;max-width:640px;margin:0 auto;padding:10px;border-radius:20px;box-shadow:var(--lift)}
+.side #pill{flex-wrap:nowrap;align-items:center}.side .who{display:contents}.side .who span{flex:1 1 150px}.side .who button{order:9}.side .who small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.side #pill>button{flex:none;padding:0 14px}
+.side #tip{bottom:calc(80px + var(--sb));right:calc(10px + var(--rail))}.side [data-mode=pick] #tip{bottom:calc(100px + var(--sb))}
+.side :is([data-mode=pick],[data-mode=place]) #panel header{transform:none;visibility:visible}
+.side [data-sheet=half][data-tab=lights]:not([data-mode=pick],[data-mode=place]) #time{transform:none;right:calc(20px + var(--rail) + min(370px,50vw))}
+.side [data-sheet=half] #views{max-width:calc(100% - var(--rail) - min(370px,50vw) - 20px - var(--sl))}
+@media(max-width:760px){.side [data-sheet=half] #play{display:none}.side [data-sheet=half] #sky{margin-left:2px}}
+@media(max-width:640px){.side #pill{gap:6px;padding:8px}.side #pill>button{padding:0 10px}.side #pill>button svg,.side .who img,.side .who>svg{display:none}.side .who span{flex-basis:90px;padding-left:6px}.side .who button{padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.phone *{animation:none!important}}
 </style>
+<script>
+/* phones, and touch screens too narrow for the side panel, get a layout of their own */
+(() => {
+  const phone = matchMedia('(max-width:560px),(pointer:coarse) and (max-width:959px),(pointer:coarse) and (max-height:500px)'), side = matchMedia('(orientation:landscape) and (min-width:600px),(orientation:landscape) and (max-height:420px)'), c = document.documentElement.classList;
+  const set = () => { c.toggle('phone', phone.matches); c.toggle('side', phone.matches && side.matches); dispatchEvent(new Event('layout')); }; phone.onchange = side.onchange = set; set();
+})();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -174,12 +291,20 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.500a2 2 0 0 0 2 2h2.500"/></symbol>
 <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7M10.300 11v5M13.700 11v5"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11h-4"/></symbol>
+<symbol id="i-gazebo" viewBox="0 0 24 24"><path d="M2.500 10.500 12 4l9.500 6.500zM5.500 10.500V20M18.500 10.500V20M9 20v-4.500h6V20"/></symbol>
+<symbol id="i-plants" viewBox="0 0 24 24"><path d="M7.500 15.500h9l-1.200 5.500H8.700zM12 15.500V9M12 12.500C12 9 9.600 6.800 5.500 6.800c0 3.700 2.400 5.700 6.500 5.700zM12 9c0-3.500 2.200-5.800 6.300-6 0 3.900-2.300 6-6.300 6z"/></symbol>
+<symbol id="i-lights" viewBox="0 0 24 24"><path d="M9.200 17.500h5.600M10.300 21h3.400M9.200 17.500c0-1.700-.7-2.700-1.700-3.800a6.300 6.300 0 1 1 9 0c-1 1.100-1.700 2.100-1.700 3.800"/></symbol>
+<symbol id="i-items" viewBox="0 0 24 24"><path d="M6 11V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M6 15.500h12M6 18.500h12a2.500 2.500 0 0 0 2.500-2.500v-3a2.250 2.250 0 0 0-4.500 0v2.500M8 15.500V13a2.250 2.250 0 0 0-4.500 0v3A2.500 2.500 0 0 0 6 18.500M6.500 18.500V21M17.500 18.500V21"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M5.500 8.500h13L19.700 21H4.300zM8.500 11.500V7a3.500 3.500 0 0 1 7 0v4.500"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6.500 6.500 11 11M17.500 6.500l-11 11"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="m6.500 14.500 5.500-5.500 5.500 5.500"/></symbol>
 </defs></svg>
 <div id="app">
  <main id="stage">
   <canvas id="view" tabindex="0" aria-label="3D model of the backyard. Drag or use the arrow keys to look around, scroll or pinch to zoom. Click a plant, an item, a solar light or the gazebo to select it, then use the arrow keys to move it, R to turn it and Delete to remove it."></canvas>
   <div id="labels" aria-hidden="true"></div>
   <div id="views" role="group" aria-label="Camera view"></div>
+  <button id="oops" class="undo" type="button" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
   <div id="pill" role="group" aria-label="Selected item" hidden></div>
   <div id="tip" role="status" hidden><span></span><button type="button">Done</button></div>
   <svg id="compass" viewBox="-29 -29 58 58" aria-hidden="true"><g id="needle"><path d="M0-17 4.500-6h-9z" fill="currentColor"/><text y="4" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">N</text></g><circle id="sundot" r="4.500" fill="#f59a1c" stroke="#fff" stroke-width="1.500"/></svg>
@@ -188,7 +313,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 
  <section id="time" aria-label="Time of day">
   <button id="play" type="button" aria-label="Play the day"><svg class="i"><use href="#i-play"/></svg></button>
-  <div><div id="clock">9:30 AM</div><div id="sun"></div></div>
+  <div id="now"><div id="clock">9:30 AM</div><div id="sun"></div></div>
+  <button id="more" type="button" aria-label="Season and time of day" aria-expanded="false" aria-controls="time"><svg class="i"><use href="#i-up"/></svg></button>
   <fieldset id="seasons" class="seg" aria-label="Season"></fieldset>
   <div id="daybar">
    <div id="sky"><svg aria-hidden="true"></svg><input id="hour" type="range" min="5" max="23" step="0.05" aria-label="Time of day"></div>
@@ -199,8 +325,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
  <aside id="panel" aria-label="Design options">
   <header>
    <h1>Backyard gazebo planner</h1>
-   <div id="tabs" role="tablist"><button type="button" role="tab" id="tab-gazebo" aria-controls="gazebo">Gazebo</button><button type="button" role="tab" id="tab-plants" aria-controls="plants">Plants</button><button type="button" role="tab" id="tab-lights" aria-controls="lights">Lights</button><button type="button" role="tab" id="tab-items" aria-controls="items">Items</button><button type="button" role="tab" id="tab-list" aria-controls="list">Shopping list</button></div>
+   <div id="tabs" role="tablist"><button type="button" role="tab" id="tab-gazebo" aria-controls="gazebo"><svg class="i"><use href="#i-gazebo"/></svg>Gazebo</button><button type="button" role="tab" id="tab-plants" aria-controls="plants"><svg class="i"><use href="#i-plants"/></svg>Plants</button><button type="button" role="tab" id="tab-lights" aria-controls="lights"><svg class="i"><use href="#i-lights"/></svg>Lights</button><button type="button" role="tab" id="tab-items" aria-controls="items"><svg class="i"><use href="#i-items"/></svg>Items</button><button type="button" role="tab" id="tab-list" aria-controls="list"><svg class="i"><use href="#i-list"/></svg><span class="mouse">Shopping list</span><span class="touch">Shopping</span></button></div>
   </header>
+
+  <div id="sheet">
+  <div id="grip"><h2 id="sheetname"></h2><fieldset class="seg" id="part" aria-label="What to plant"><label><input type="radio" name="part" value="whole" checked>Whole fence</label><label><input type="radio" name="part" value="one">One plant</label></fieldset><button id="shut" type="button" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
 
   <div class="pane" id="gazebo" role="tabpanel" aria-labelledby="tab-gazebo">
    <div class="group">
@@ -224,27 +353,28 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   </div>
 
   <div class="pane" id="plants" role="tabpanel" aria-labelledby="tab-plants" hidden>
-   <div class="group">
+   <div class="group about">
     <div class="row"><h2 id="count"></h2><button class="btn undo" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo</button></div>
-    <p class="small">Every plant is artificial and sized from ones on sale now. Pick a plant, then a spot in the yard. To move or remove one that’s already there, click it first.</p>
+    <p class="small mouse">Every plant is artificial and sized from ones on sale now. Pick a plant, then a spot in the yard. To move or remove one that’s already there, click it first.</p><p class="small touch">Every plant is artificial and sized from ones on sale now. Pick a plant, then a spot in the yard. To move or remove one that’s already there, tap it first.</p>
     <ul id="treenotes" class="notes"></ul>
    </div>
-   <div class="group">
+   <div class="group whole">
     <h2>Plant the whole fence</h2>
     <div class="palette looks" id="looks"></div>
    </div>
-   <div class="group">
+   <div class="group one">
     <h2>Add one plant</h2>
     <div class="chips" data-for="palette" role="group" aria-label="Kind of plant"></div>
     <div class="palette" id="palette"></div>
    </div>
-   <div class="group">
+   <div class="group whole">
     <h2>All at once</h2>
     <div class="btns"><button class="btn" id="fill" type="button">Fill gaps along the fence</button><button class="btn" id="pots" type="button"></button><button class="btn" id="clear" type="button">Remove all plants</button></div>
    </div>
   </div>
 
   <div class="pane" id="lights" role="tabpanel" aria-labelledby="tab-lights" hidden>
+   <button class="btn" id="night" type="button"></button>
    <div class="group">
     <h2>Gazebo lights</h2>
     <fieldset class="seg" id="mode" aria-label="Gazebo lights"></fieldset>
@@ -260,7 +390,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
      <fieldset class="seg" id="stand" aria-label="Where the solar lights stand"></fieldset>
      <div class="row"><span>Space between them</span><fieldset class="seg" id="gaps" aria-label="Space between solar lights"></fieldset></div>
      <div class="btns"><button class="btn" id="addlamp" type="button" data-t="solar"><img data-thumb="solar" alt="">Add a light</button><button class="btn undo" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo</button></div>
-     <p class="small">They come on at dusk. Click one in the yard to move, copy or remove it.</p>
+     <p class="small mouse">They come on at dusk. Click one in the yard to move, copy or remove it.</p><p class="small touch">They come on at dusk. Tap one in the yard to move, copy or remove it.</p>
      <h3 id="chargehead"></h3>
      <div id="charge" class="facts"></div>
      <p class="small" id="chargenote"></p>
@@ -269,7 +399,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   </div>
 
   <div class="pane" id="items" role="tabpanel" aria-labelledby="tab-items" hidden>
-   <div class="group">
+   <div class="group about">
     <div class="row"><h2 id="thingcount"></h2><button class="btn undo" type="button"><svg class="i"><use href="#i-undo"/></svg>Undo</button></div>
     <p class="small">Each one is drawn at the size of a real product. Pick one, then a spot in the yard.</p>
     <ul id="cautions" class="notes"></ul>
@@ -298,6 +428,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <label class="group" style="gap:6px"><span><b>Note for the agent</b></span><textarea id="wish" maxlength="1200" placeholder="Budget, delivery ZIP code, a date you need it by, colors you don’t like…"></textarea></label>
    </div>
    <div id="save"><div id="total"></div><button class="btn" id="pdf" type="button">Save the PDF</button><p id="pdfdone" class="small" role="status"></p></div>
+  </div>
   </div>
  </aside>
 </div>
@@ -2162,6 +2293,11 @@ const controls = new OrbitControls(camera, canvas3);
 Object.assign(controls, { enableDamping: !calm, dampingFactor: .09, minDistance: 2.5, maxDistance: 105, maxPolarAngle: 1.62, screenSpacePanning: false, zoomToCursor: true, keyPanSpeed: 0 });
 controls.addEventListener('change', () => invalidate());
 
+/* Phones have a layout of their own (.phone, and .side when held sideways, set in the head). The yard fills the screen there, and pad says how much
+   of each edge is covered by buttons, so the camera can aim at the middle of what is left. view is the camera view in use, until it is moved by hand */
+const app = $('app'), has = k => document.documentElement.classList.contains(k), onPhone = () => has('phone'), onSide = () => has('side'), pad = { t: 0, r: 0, b: 0, l: 0 };
+let padFly = null, view = null, sheet = 'closed';
+
 let frameOn = false, last = 0, moveRatio = Math.min(devicePixelRatio || 1, 1.5), sharpT = 0, fly = null, clockFly = null, slide = null;
 const fullRatio = () => Math.min(devicePixelRatio || 1, 2);
 function invalidate() { if (!frameOn) { frameOn = true; requestAnimationFrame(frame); } }
@@ -2181,7 +2317,8 @@ function pacing(dt) {
 }
 function frame(now) {
   frameOn = false; const dt = Math.min(100, now - last); last = now; let busy = !!drag;
-  if (fly) { fly.t = Math.min(1, fly.t + dt / fly.ms); const e = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, e); camera.position.y += Math.sin(Math.PI * e) * fly.lift; controls.target.lerpVectors(fly.t0, fly.t1, e); camera.userData.fov = lerp(fly.f0, fly.f1, e); lens(); if (fly.t === 1) fly = null; busy = true; }
+  if (padFly) { padFly.t = Math.min(1, (now - (padFly.s ??= now)) / padFly.ms); const e = ease(padFly.t); for (const k in pad) pad[k] = lerp(padFly.a[k], padFly.b[k], e); if (padFly.t === 1) padFly = null; lens(); busy = true; }
+  if (fly) { fly.t = Math.min(1, onPhone() ? (now - (fly.s ??= now)) / fly.ms : fly.t + dt / fly.ms); const e = ease(fly.t); camera.position.lerpVectors(fly.p0, fly.p1, e); camera.position.y += Math.sin(Math.PI * e) * fly.lift; controls.target.lerpVectors(fly.t0, fly.t1, e); camera.userData.fov = lerp(fly.f0, fly.f1, e); lens(); if (fly.t === 1) fly = null; busy = true; }
   if (slide) { slide.t = Math.min(1, slide.t + dt / 650); const e = ease(slide.t); S.gz.x = lerp(slide.a.x, slide.b.x, e); S.gz.z = lerp(slide.a.z, slide.b.z, e); S.gz.r = lerp(slide.a.r, slide.b.r, e); if (slide.t === 1) { Object.assign(S.gz, slide.b); slide = null; facts(); moved(); } moveGazebo(); busy = true; }
   if (clockFly) { clockFly.t = Math.min(1, clockFly.t + dt / clockFly.ms); setHour(lerp(clockFly.a, clockFly.b, ease(clockFly.t)), clockFly.t < 1); if (clockFly.t === 1) clockFly = null; busy = true; }
   if (playing) { const h = S.hour + dt / 1000 * .75; if (h >= T1) { setHour(T1); play(false); } else setHour(h, true); busy = true; }
@@ -2201,9 +2338,12 @@ function draw() {
 /* keep the camera above the ground, and above the neighbors' roofs once it leaves the yard */
 function above() { const c = camera.position, out = Math.max(YARD.left - c.x, c.x - 16.5, c.z - YARD.back, 0), low = out > .4 ? 6.8 + out * .42 : .7; if (c.y < low) { c.y = low; camera.lookAt(controls.target); } }
 /* narrow screens get a taller lens so the whole yard still fits */
-function lens() { const f = camera.userData.fov || 42, a = camera.aspect; camera.fov = a >= 1.55 ? f : Math.min(82, 2 * Math.atan(Math.tan(degToRad(f / 2)) * Math.pow(1.55 / a, .85)) * 180 / Math.PI); camera.updateProjectionMatrix(); }
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(fullRatio()); renderer.setSize(w, h, false); camera.aspect = w / h; lens(); draw(); }
+function lens() { const f = camera.userData.fov || 42, a = camera.aspect; if (onPhone()) return phoneLens(f); camera.fov = a >= 1.55 ? f : Math.min(82, 2 * Math.atan(Math.tan(degToRad(f / 2)) * Math.pow(1.55 / a, .85)) * 180 / Math.PI); camera.updateProjectionMatrix(); }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setPixelRatio(fullRatio()); renderer.setSize(w, h, false); camera.aspect = w / h; if (onPhone()) arrange(); lens(); draw(); }
 const ro = new ResizeObserver(resize);
+/* on a phone the lens is set for the part of the yard that shows, and the picture is shifted so its middle lands there */
+const showing = (p = pad) => { const W = stage.clientWidth, H = stage.clientHeight, w = Math.max(80, W - p.l - p.r), h = Math.max(80, H - p.t - p.b); return { W, H, h, a: w / h }; }, widen = a => a >= 1.55 ? 1 : Math.pow(1.55 / a, .85);
+function phoneLens(f) { const { W, H, h, a } = showing(); camera.fov = 2 * Math.atan(Math.min(.7, Math.tan(degToRad(f / 2)) * widen(a)) * H / h) * 180 / Math.PI; camera.setViewOffset(W, H, (pad.r - pad.l) / 2, (pad.b - pad.t) / 2, W, H); }
 
 /* ---- camera views --------------------------------------------------------------- */
 const inGazebo = (x, y, z) => { const c = Math.cos(S.gz.r), s = Math.sin(S.gz.r); return V3(S.gz.x + x * c + z * s, y, S.gz.z - x * s + z * c); };
@@ -2220,13 +2360,24 @@ const VIEWS = {
   }],
   under: ['Under the gazebo', 'Inside', () => [inGazebo(8.3, 5, -3.9), inGazebo(-3, 3.3, .9), 66]],
 };
-function look(id, jump) {
-  const [p, t, f] = VIEWS[id][2](); for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.id === id);
+/* The same places for a tall screen: the camera hovers over one end of the yard and looks along it, so the long side runs up the phone.
+   [from, to, degrees from top to bottom], first for the whole height of a phone, then for the wide strip above the sheet */
+const TALL = { house: [[V3(22, 38, 31), V3(-12, 0, 14), 60], [V3(20, 32, 46), V3(-12, 0, 13), 48]], fence: [[V3(-46, 38, 6), V3(-10, 0, 16.5), 58], [V3(-50, 36, 8), V3(-10, 0, 16), 48]] };
+/* and for a phone held sideways: first beside the open sheet, then for the whole width, closer because the bars only cover the left half */
+const SIDE = { house: [[V3(20, 34, 42), V3(-12, 0, 13.5), 46], [V3(14, 38, 46), V3(-11, 0, 15), 31]], fence: [[V3(-4, 34, -22), V3(-10.5, 0, 16), 46], [V3(-4, 36, -22), V3(-10.5, 0, 15.5), 32]] };
+function phoneView(id, p) {
+  const { a } = showing(p), side = onSide(), ends = (side ? SIDE : TALL)[id], thin = (b, k = a) => 2 * Math.atan(Math.tan(degToRad(b / 2)) / widen(k)) * 180 / Math.PI;
+  if (id === 'above') { const T = Math.tan(degToRad(17)), [up, over] = side ? [17.4, 28.8] : [28.8, 17.4]; return [V3(side ? -10.7 : -10.2, Math.max(up / T, over / T / a), side ? 16.4 : 15.9), V3(-10.7, 0, 15.9), thin(34)]; }
+  if (!ends) return VIEWS[id][2](); const [m, n] = ends, [lo, hi] = side ? [1.3, 2.4] : [.62, 1.35], u = clamp(Math.log(a / lo) / Math.log(hi / lo), 0, 1); return [m[0].clone().lerp(n[0], u), m[1].clone().lerp(n[1], u), thin(lerp(m[2], n[2], u), side ? Math.max(a, 1.25) : a)];
+}
+function look(id, jump, ms = 1100) {
+  const [p, t, f] = onPhone() ? phoneView(id, padFly?.b) : VIEWS[id][2](); view = id; for (const b of $('views').children) b.setAttribute('aria-pressed', b.dataset.id === id);
   if (jump || calm) { fly = null; camera.position.copy(p); controls.target.copy(t); camera.userData.fov = f; lens(); controls.update(); above(); }
-  else fly = { t: 0, ms: 1100, p0: camera.position.clone(), p1: p, t0: controls.target.clone(), t1: t, f0: camera.userData.fov, f1: f, lift: Math.min(7, camera.position.distanceTo(p) * .14) };
+  else fly = { t: 0, ms, p0: camera.position.clone(), p1: p, t0: controls.target.clone(), t1: t, f0: camera.userData.fov, f1: f, lift: ms < 1100 ? 0 : Math.min(7, camera.position.distanceTo(p) * .14) };
   invalidate();
 }
-controls.addEventListener('start', () => { fly = null; for (const b of $('views').children) b.setAttribute('aria-pressed', false); });
+const loose = () => { fly = view = null; for (const b of $('views').children) b.setAttribute('aria-pressed', false); };
+controls.addEventListener('start', () => { if (!onPhone() || !down) loose(); });       // on a phone one finger may only be tapping, so wait until it moves
 
 /* ---- time of day ------------------------------------------------------------------ */
 const clock12 = h => { const m = Math.round(h * 60 / 5) * 5, H = Math.floor(m / 60) % 24; return `${H % 12 || 12}:${String(m % 60).padStart(2, '0')} ${H < 12 ? 'AM' : 'PM'}`; };
@@ -2242,7 +2393,7 @@ function timeUI() {
   $('clock').textContent = clock12(S.hour); const m = marksFor(S.season);
   const words = a > .5 ? `Sun ${Math.round(a)}° up, in the ${compassWord(day.az)}` : a > -6 ? (S.hour < 12 ? `First light, sunrise ${clock12(m.up)}` : `Dusk, sunset was ${clock12(m.dn)}`) : S.hour < 12 ? `Dark, sunrise ${clock12(m.up)}` : `Dark, sunset was ${clock12(m.dn)}`;
   $('sun').textContent = words; inp.setAttribute('aria-valuetext', `${clock12(S.hour)}. ${words}`);
-  for (const b of $('marks').children) b.setAttribute('aria-pressed', Math.abs(b.dataset.h - S.hour) < .06);
+  nightUI(); for (const b of $('marks').children) b.setAttribute('aria-pressed', Math.abs(b.dataset.h - S.hour) < .06);
   const dot = $('sky').querySelector('.dot'); if (dot) { const w = $('sky').clientWidth, x = 14 + (w - 28) * (S.hour - T0) / (T1 - T0), lit = a > -1.5; dot.setAttribute('transform', `translate(${x} ${skyY(a)})`); dot.firstChild.setAttribute('fill', lit ? '#fff3c4' : '#dfe6f5'); dot.firstChild.setAttribute('stroke', lit ? '#f2930d' : '#5c6b8f'); $('sky').querySelector('.now').setAttribute('transform', `translate(${x} 0)`); }
 }
 const skyY = a => { const h = $('sky').clientHeight; return a >= 0 ? h * .74 - a / 80 * h * .58 : Math.min(h - 8, h * .74 - a * h * .011); };
@@ -2282,7 +2433,7 @@ function facts(g = S.gz) {
   if (over(10.8, 16, 0, 4.5)) n.push('Sits in the path of the gate by the sliding door.'); if (over(-37.8, -33.6, 1.9, 6.4)) n.push('Sits in the path of the left gate.'); if (over(-36, -31.6, 0, 2.5)) n.push('Covers the water main.'); if (over(-22, -18.4, 0, 3)) n.push('Crowds the back door.'); if (over(-18.4, -15, 0, 2.6)) n.push('Covers the pipe riser and conduits on the wall.');
   if (G.right < 4) n.push('Under the drop zone of the palm next door.');
   const hit = [...new Set(placed.filter(p => PLANTS[p.t]?.big && crownGap(p, g) < 0).map(p => `the ${lower(p.t)}`))]; if (hit.length) n.push(`The roof runs into ${hit.join(', ').replace(/, ([^,]*)$/, ' and $1')}. Move ${hit.length > 1 ? 'them' : 'it'} on the Plants tab, or choose the look there again to make room.`);
-  $('notes').innerHTML = n.map(t => `<li>${t}</li>`).join('');
+  $('notes').innerHTML = n.map(t => `<li>${t}</li>`).join(''); facts.said = n; pillNote();
 }
 
 /* ---- distances drawn on the ground ------------------------------------------------------- */
@@ -2307,7 +2458,7 @@ function relay() {
 const riders = i => S.plants.filter(l => isLamp(l) && potUnder(l, placed) === placed[i]).map(l => [l, ...local(l, placed[i])]);
 const carry = (list, p) => { const c = Math.cos(p.r), s = Math.sin(p.r); for (const [l, u, v] of list) { l.x = +(p.x + u * c + v * s).toFixed(2); l.z = +(p.z - u * s + v * c).toFixed(2); l.r = p.r; } };
 const moved = () => plantsChanged(true, !S.solar.pot);
-function plantsChanged(ui = false, lay = ui) { if (lay) relay(); placed = S.plants.map(worldOf); placed = placed.map(p => isLamp(p) ? { ...p, y: perch(p) } : p); field.sync(placed, S.solar.on); things.sync(placed); lamps.sync(S.solar.on ? placed.filter(isLamp) : [], placed.filter(p => THINGS[p.t]?.fire).map(p => { const [x, y, z] = THINGS[p.t].fire, c = Math.cos(p.r), s = Math.sin(p.r); return [p.x + x * c + z * s, y, p.z - x * s + z * c]; })); day.reach(Math.max(11, ...placed.map(p => ITEMS[p.t].h * 1.04))); reshade(true); mark(); chargeSoon(); if (ui) { panelUI(); facts(); save(); } }
+function plantsChanged(ui = false, lay = ui) { if (lay) relay(); placed = S.plants.map(worldOf); placed = placed.map(p => isLamp(p) ? { ...p, y: perch(p) } : p); field.sync(placed, S.solar.on); things.sync(placed); lamps.sync(S.solar.on ? placed.filter(isLamp) : [], placed.filter(p => THINGS[p.t]?.fire).map(p => { const [x, y, z] = THINGS[p.t].fire, c = Math.cos(p.r), s = Math.sin(p.r); return [p.x + x * c + z * s, y, p.z - x * s + z * c]; })); day.reach(Math.max(11, ...placed.map(p => ITEMS[p.t].h * 1.04))); reshade(true); mark(); pillNote(); chargeSoon(); if (ui) { panelUI(); facts(); save(); } }
 const perch = p => { const q = potUnder(p, placed); return q ? PLANTS[q.t].pot[2] - .08 : 0; };     // a light over a pot stands in its soil
 const box = p => extent(p);
 /* a light joins the row in front of the plants, or the pot it is dropped on; elsewhere it stays where it is put */
@@ -2387,24 +2538,32 @@ function hitFence(r) {
   const o = r.origin, d = r.direction; let best = Infinity; const test = (t, at) => { if (t > 0 && t < best) { const y = o.y + d.y * t, s = at(t); if (y > 0 && y < 6.2 && s) best = t; } }, X = t => o.x + d.x * t, Z = t => o.z + d.z * t;
   test((YARD.back - o.z) / d.z, t => X(t) > YARD.left && X(t) < 16); test((YARD.left - o.x) / d.x, t => Z(t) > .2 && Z(t) < YARD.back); test((16 - o.x) / d.x, t => Z(t) > 0 && Z(t) < YARD.back); return best;
 }
-function pickAt(e) { const ray = aim(e), p = field.pick(ray, 18 * Math.tan(degToRad(camera.fov / 2)) / canvas3.clientHeight), g = hitGazebo(ray); if (p && p.dist < g && p.dist < hitFence(ray)) return { kind: 'plant', i: p.i }; return g < Infinity ? { kind: 'gazebo' } : null; }
+/* a finger is less exact than a mouse, so when it hits nothing the ground around it is tried too */
+const AROUND = [[0, -14], [-13, 0], [13, 0], [0, 14], [-10, -10], [10, -10]];
+function pickAt(e) { const h = pickOne(e); if (h || e.pointerType !== 'touch') return h; for (const [x, y] of AROUND) { const n = pickOne({ clientX: e.clientX + x, clientY: e.clientY + y, pointerType: 'touch' }); if (n?.kind === 'plant') return n; } return null; }
+function pickOne(e) { const ray = aim(e), p = field.pick(ray, (e.pointerType === 'touch' ? 26 : 18) * Math.tan(degToRad(camera.fov / 2)) / canvas3.clientHeight), g = hitGazebo(ray); if (p && p.dist < g && p.dist < hitFence(ray)) return { kind: 'plant', i: p.i }; return g < Infinity ? { kind: 'gazebo' } : null; }
 const same = (a, b) => !!a && !!b && a.kind === b.kind && a.i === b.i;
 function select(s) {
   sel = s; const p = $('pill'), ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`; p.hidden = !s;
-  if (s) p.innerHTML = s.kind === 'plant' ? `<b>${ITEMS[S.plants[s.i].t].name}</b>${isLamp(S.plants[s.i]) || PLANTS[S.plants[s.i].t]?.wall ? '' : `<button type="button" data-do="turn">${ic('turn')}Turn</button>`}<button type="button" data-do="copy">${ic('copy')}Copy</button><button type="button" data-do="drop">${ic('bin')}Remove</button>` : `<b>Gazebo</b><button type="button" data-do="turn">${ic('turn')}Turn</button><button type="button" data-do="done">Done</button>`;
-  mark(); tip(); invalidate();
+  if (s && onPhone()) {
+    const t = S.plants[s.i]?.t, plant = s.kind === 'plant', b = (k, n) => `<button type="button" data-do="${k}">${ic(k === 'drop' ? 'bin' : k)}${n}</button>`;
+    p.innerHTML = `<div class="who">${plant ? `<img data-thumb="${t}" alt="">` : ic('gazebo')}<span><b>${plant ? ITEMS[t].name : 'Gazebo'}</b><small></small></span><button type="button" data-do="done">Done</button></div>${plant && (t === 'solar' || PLANTS[t]?.wall) ? '' : b('turn', plant ? 'Turn' : 'Turn 90°')}${plant ? b('copy', 'Copy') + b('drop', 'Remove') : ''}`; showThumbs(); pillNote();
+  } else if (s) p.innerHTML = s.kind === 'plant' ? `<b>${ITEMS[S.plants[s.i].t].name}</b>${isLamp(S.plants[s.i]) || PLANTS[S.plants[s.i].t]?.wall ? '' : `<button type="button" data-do="turn">${ic('turn')}Turn</button>`}<button type="button" data-do="copy">${ic('copy')}Copy</button><button type="button" data-do="drop">${ic('bin')}Remove</button>` : `<b>Gazebo</b><button type="button" data-do="turn">${ic('turn')}Turn</button><button type="button" data-do="done">Done</button>`;
+  mark(); tip(); dock(); see(); invalidate();
 }
+/* on a phone, the line under the name: what needs a second look, or else how to move it */
+function pillNote() { const s = sel && $('pill').querySelector('small'); if (!s) return; const [w] = (sel.kind === 'gazebo' ? facts.said : worries(placed[sel.i])) ?? []; s.textContent = w ?? (sel.kind === 'plant' && PLANTS[placed[sel.i].t]?.wall ? 'Drag it along the fence' : 'Drag it to move it'); s.className = w ? 'warn' : ''; }
 /* outline on the ground under whatever is selected */
 function mark() {
   ring.visible = !!sel; if (!sel) return; let x, z, a, b; if (sel.kind === 'gazebo') { x = S.gz.x; z = S.gz.z; a = halfX(S.gz) + .2; b = halfZ(S.gz) + .2; } else { const p = placed[sel.i]; if (!p) return; x = p.x; z = p.z; [a, b] = box(p); a += .15; b += .15; }
   const t = sel.kind === 'gazebo' ? .16 : .11; bar(ring, 0, x, z - b, 2 * a + t, t, .07); bar(ring, 1, x, z + b, 2 * a + t, t, .07); bar(ring, 2, x - a, z, t, 2 * b, .07); bar(ring, 3, x + a, z, t, 2 * b, .07);
 }
 function tip(say) {
-  const t = $('tip'), msg = say ? say : placing ? `Pick a spot for the ${lower(placing)}${THINGS[placing] && matchMedia('(hover:hover)').matches ? '. R turns it' : ''}` : sel?.kind === 'gazebo' ? 'Drag the gazebo to move it' : ''; t.hidden = !msg; $('compass').classList.toggle('away', !!msg); if (msg) t.firstElementChild.textContent = msg;
+  if (onPhone()) return phoneTip(say); const t = $('tip'), msg = say ? say : placing ? `Pick a spot for the ${lower(placing)}${THINGS[placing] && matchMedia('(hover:hover)').matches ? '. R turns it' : ''}` : sel?.kind === 'gazebo' ? 'Drag the gazebo to move it' : ''; t.hidden = !msg; if (msg) t.firstElementChild.textContent = msg; t.lastElementChild.textContent = 'Done';
 }
 const nameOf = t => SHOP[t]?.name ?? ITEMS[t].name, lower = t => { const n = ITEMS[t]?.name ?? nameOf(t); return ITEMS[t]?.proper ? n : n[0].toLowerCase() + n.slice(1); };
-const step = t => THINGS[t] ? Math.PI / 4 : Math.PI / 2; let handTurned = false;
-function pickUp(t) { placing = t; handTurned = ghost.visible = false; ghostAt = null; if (t) { ghost.geometry = shapeOf(t); sel && select(null); } canvas3.classList.toggle('drop', !!t); tip(); plantUI(); thingsUI(); solarUI(); invalidate(); }
+const step = t => THINGS[t] ? Math.PI / 4 : Math.PI / 2; let handTurned = false, added = 0;
+function pickUp(t) { placing = t; added = 0; handTurned = ghost.visible = false; ghostAt = null; if (t) { ghost.geometry = shapeOf(t); sel && select(null); } canvas3.classList.toggle('drop', !!t); tip(); dock(); plantUI(); thingsUI(); solarUI(); invalidate(); }
 function showGhost(e) { const g = ground(aim(e)); ghost.visible = !!g; if (g) { ghostAt = snap({ t: placing, x: g.x, z: g.z, r: ghostAt?.r ?? 0 }, !handTurned); ghost.position.set(ghostAt.x, isLamp(ghostAt) ? perch(ghostAt) : 0, ghostAt.z); ghost.rotation.y = ghostAt.r; } invalidate(); }
 function turnSel() { if (!sel) return; if (sel.kind === 'gazebo') return spin(); remember(); const p = S.plants[sel.i], ride = riders(sel.i); if (PLANTS[p.t]?.wall) return; p.r = (p.r + step(p.t)) % (2 * Math.PI); carry(ride, worldOf(p)); moved(); }
 function spin() { if (slide) return; const r = turned90(S.gz) ? 0 : Math.PI / 2; sendGazebo({ x: S.gz.x, z: S.gz.z, r }, 'own'); }
@@ -2414,28 +2573,33 @@ function nudge(dx, dz) { if (!sel) return; if (!nudge.t) remember(); clearTimeou
 
 let down = null;
 stage.addEventListener('pointerdown', e => {
-  if (e.target !== canvas3 || e.button || !e.isPrimary) { down = null; return; } fly = null; down = { x: e.clientX, y: e.clientY, moved: false }; if (placing) return;
-  const h = pickAt(e); down.hit = h; if (!same(h, sel)) return; const g = ground(caster.ray); if (!g) return;
+  clearTimeout(down?.hold); if (e.target !== canvas3 || e.button || !e.isPrimary) { down = null; return; } if (!onPhone()) fly = null; down = { x: e.clientX, y: e.clientY, moved: false }; if (placing) return;
+  const h = pickAt(e); down.hit = h; if (onPhone() && e.pointerType === 'touch' && h?.kind === 'plant' && !same(h, sel)) down.hold = setTimeout(lift, 420, h, e.pointerId); if (!same(h, sel)) return; holdStill(); const g = ground(aim(e)); if (!g) return;
   const o = sel.kind === 'gazebo' ? S.gz : placed[sel.i]; drag = { dx: o.x - g.x, dz: o.z - g.z, started: false }; controls.enabled = false; canvas3.setPointerCapture(e.pointerId);
 }, true);
 canvas3.addEventListener('pointermove', e => {
-  if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5) down.moved = true;
+  if (down && !down.moved && Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'touch' ? 9 : 5)) { down.moved = true; clearTimeout(down.hold); if (onPhone() && !drag) { loose(); phoneTip(); } }
   if (drag) { if (!down?.moved) return; const g = ground(aim(e)); if (!g) return; if (!drag.started) { drag.started = true; remember(); drag.ride = sel.kind === 'plant' ? riders(sel.i) : []; }
     if (sel.kind === 'gazebo') { S.gz.x = g.x + drag.dx; S.gz.z = g.z + drag.dz; S.gz.id = 'own'; fit(S.gz); moveGazebo(); facts(); } else { const w = placed[sel.i]; byHand(w.t); S.plants[sel.i] = snap({ t: w.t, x: g.x + drag.dx, z: g.z + drag.dz, r: w.r }); carry(drag.ride, S.plants[sel.i]); plantsChanged(); } return invalidate(); }
   if (e.pointerType !== 'mouse') return; if (placing) { if (!e.buttons) showGhost(e); return; } if (!e.buttons) { const h = pickAt(e); canvas3.classList.toggle('over', !!h && !same(h, sel)); canvas3.classList.toggle('move', same(h, sel)); }
 });
+/* the view stands still while something is dragged, or it would slip away under the finger */
+function holdStill() { fly = null; if (padFly) { Object.assign(pad, padFly.b); padFly = null; lens(); } }
+/* a finger that rests on something for a moment picks it up, without selecting it first */
+function lift(h, id) { if (!down || down.moved || drag) return; holdStill(); const g = ground(aim({ clientX: down.x, clientY: down.y })), o = placed[h.i]; if (!g || !o) return; drag = { dx: o.x - g.x, dz: o.z - g.z, started: false }; select(h); clearTimeout(seeT); controls.enabled = false; canvas3.setPointerCapture(id); navigator.vibrate?.(12); }
 const release = e => {
-  if (drag) { controls.enabled = true; if (drag.started) { if (sel.kind === 'gazebo') { spotsUI(); facts(); } else { const p = S.plants[sel.i]; p.x = +p.x.toFixed(2); p.z = +p.z.toFixed(2); } moved(); undoUI(); } drag = null; invalidate(); }
-  else if (down && !down.moved && e.type === 'pointerup') { if (placing) { showGhost(e); if (ghostAt && ghost.visible) { const i = addPlant(ghostAt); if (THINGS[placing]) { pickUp(null); select({ kind: 'plant', i }); } else if (e.pointerType !== 'mouse') ghost.visible = false; } } else select(down.hit); }
+  clearTimeout(down?.hold);
+  if (drag) { controls.enabled = true; if (drag.started) { if (sel.kind === 'gazebo') { spotsUI(); facts(); } else { const p = S.plants[sel.i]; p.x = +p.x.toFixed(2); p.z = +p.z.toFixed(2); } moved(); undoUI(); } drag = null; if (onPhone() && covered().b !== pad.b) reframe(); see(); invalidate(); }
+  else if (down && !down.moved && e.type === 'pointerup' && !just(docked) && !just(slid) && !just(planted)) { if (placing) { showGhost(e); if (ghostAt && ghost.visible) { const i = addPlant(ghostAt); if (THINGS[placing]) { pickUp(null); select({ kind: 'plant', i }); } else { added++; planted = performance.now(); if (onPhone()) tip(); if (e.pointerType !== 'mouse') ghost.visible = false; } } } else { if (onPhone() && !down.hit) rest(); select(down.hit); } }
   down = null;
 };
 canvas3.addEventListener('pointerup', release); canvas3.addEventListener('pointercancel', release); canvas3.addEventListener('pointerleave', () => { if (placing) { ghost.visible = false; invalidate(); } });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (placing) pickUp(null); else if (sel) select(null); return; }
+  if (e.key === 'Escape') { if (placing) pickUp(null); else if (sel) select(null); else if (onPhone()) rest(); return; }
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); } if (e.ctrlKey || e.metaKey) return;
   const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (placing && THINGS[placing] && e.key.toLowerCase() === 'r') { handTurned = true; if (ghostAt) { ghostAt.r = (ghostAt.r + step(placing)) % (2 * Math.PI); ghost.rotation.y = ghostAt.r; invalidate(); } return; }
-  if (!sel) { if (m && e.target === canvas3) { e.preventDefault(); fly = null; const o = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); o.theta -= m[0] * .1; o.phi = clamp(o.phi + m[1] * .06, .03, 1.5); camera.position.setFromSpherical(o).add(controls.target); invalidate(); } return; }
+  if (!sel) { if (m && e.target === canvas3) { e.preventDefault(); fly = view = null; const o = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)); o.theta -= m[0] * .1; o.phi = clamp(o.phi + m[1] * .06, .03, 1.5); camera.position.setFromSpherical(o).add(controls.target); invalidate(); } return; }
   if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); return dropSel(); } if (e.key.toLowerCase() === 'r') return turnSel();
   const s = e.shiftKey ? 2 : .5; if (!m || e.target !== canvas3) return; e.preventDefault();
   /* arrows follow the screen: up is away from the viewer, rounded to the nearest yard axis */
@@ -2446,9 +2610,9 @@ addEventListener('keydown', e => {
 const pv = V3();
 function overlay() {
   const w = stage.clientWidth, h = stage.clientHeight, at = v => { pv.copy(v).project(camera); return [(pv.x + 1) / 2 * w, (1 - pv.y) / 2 * h, pv.z < 1]; };
-  rule.visible = S.ruler && tab === 'gazebo' && camera.position.y > 8;      // tags make sense from above, not at eye level
-  for (const t of tags) { const [x, y, ok] = at(t.at), show = rule.visible && t.ok && ok && x > -30 && x < w + 30 && y > 50 && y < h; t.el.style.visibility = show ? 'visible' : 'hidden'; if (show) t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
-  if (sel) {
+  const phone = onPhone(), top = phone ? pad.t + 8 : 50; rule.visible = S.ruler && (phone ? sel?.kind === 'gazebo' || tab === 'gazebo' && sheet !== 'closed' : tab === 'gazebo') && camera.position.y > 8;      // tags make sense from above, not at eye level
+  for (const t of tags) { const [x, y, ok] = at(t.at), show = rule.visible && t.ok && ok && x > -30 && x < w + 30 && y > top && y < h - (phone ? pad.b + 8 : 0); t.el.style.visibility = show ? 'visible' : 'hidden'; if (show) t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
+  if (sel && !phone) {
     /* buttons sit above the item, or below it when there is no room, so they never cover what you want to drag */
     const p = $('pill'), o = sel.kind === 'gazebo' ? S.gz : placed[sel.i], big = o === S.gz, [hx, hz] = big ? [halfX(o), halfZ(o)] : box(o), top = big ? GZ.eave : ITEMS[o.t].h + (o.y || 0), a = p.offsetWidth / 2 + 8, ph = p.offsetHeight, [x, y] = at(V3(o.x, big ? GZ.H : top, o.z)); let hi = y, lo = y;
     for (const i of [-1, 1]) for (const j of [-1, 1]) { hi = Math.min(hi, at(V3(o.x + i * hx, top, o.z + j * hz))[1]); lo = Math.max(lo, at(V3(o.x + i * hx, 0, o.z + j * hz))[1]); }
@@ -2462,12 +2626,13 @@ const seg = (id, name, opts, val) => { $(id).innerHTML = opts.map(([v, t]) => `<
 /* little plan of the yard for each idea: house along the top, back fence at the bottom */
 const plan = s => { const g = { ...s }, hx = halfX(g), hz = halfZ(g), k = 52 / 56, X = x => (x + 38.8) * k, Z = z => z * k + 4; return `<svg viewBox="0 0 52 36" aria-hidden="true"><rect x="1" y="4" width="50" height="30" rx="2" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.500"/><rect x="1" y="1" width="44" height="4" fill="currentColor" opacity=".55"/><rect x="${X(.1)}" y="3" width="6" height="3" fill="#f0a06a"/><rect x="${X(g.x - hx)}" y="${Z(g.z - hz)}" width="${2 * hx * k}" height="${2 * hz * k}" rx="1" fill="#d2470f"/></svg>`; };
 function spotsUI() { $('spots').innerHTML = SPOTS.map(s => `<label><input type="radio" name="spot" id="spot-${s.id}" value="${s.id}"${S.gz.id === s.id ? ' checked' : ''}>${plan(s)}<span><b>${s.name}${s.tag ? `<i>${s.tag}</i>` : ''}</b><small>${s.why}</small></span></label>`).join(''); }
+const nightUI = () => { const t = day.dark > .5 ? 'See it by day' : 'See it at night', b = $('night'); if (b.textContent !== t) b.textContent = t; };
 const undoUI = () => { for (const b of document.querySelectorAll('.undo')) b.disabled = !past.length; };
 const panelUI = () => { plantUI(); thingsUI(); solarUI(); if (tab === 'list') listUI(); };
 /* cards for things that can be added, with buttons above to show one kind at a time */
 function cards(id, all, kinds) {
   $(id).innerHTML = Object.entries(all).map(([t, p]) => `<button type="button" id="add-${t}" data-t="${t}" data-kind="${p.kind}"><img data-thumb="${t}" alt=""><span>${p.name}</span><small>${PLANTS[t] ? `${p.h.toFixed(1)} ft tall` : `${p.w.toFixed(1)} × ${p.d.toFixed(1)} ft`}</small>${p.big ? `<small>${+p.w.toFixed(1)} ft wide</small>` : ''}<small>from ${dollars(SHOP[t].cost[0])}</small><em></em></button>`).join('');
-  const c = document.querySelector(`[data-for=${id}]`), show = k => { for (const b of c.children) b.setAttribute('aria-pressed', b.dataset.k === k); for (const b of $(id).children) b.hidden = k !== 'all' && !b.dataset.kind.split(' ').includes(k); };
+  const c = document.querySelector(`[data-for=${id}]`), show = k => { for (const b of c.children) b.setAttribute('aria-pressed', b.dataset.k === k); for (const b of $(id).children) b.hidden = k !== 'all' && !b.dataset.kind.split(' ').includes(k); $(id).scrollLeft = 0; };
   c.innerHTML = Object.entries({ all: 'All', ...kinds }).map(([k, n]) => `<button type="button" data-k="${k}">${n}</button>`).join(''); c.onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); }; show('all');
 }
 function counts(id) { const n = {}; for (const p of S.plants) n[p.t] = (n[p.t] || 0) + 1; for (const b of $(id).children) { const k = n[b.dataset.t] || 0, on = placing === b.dataset.t; b.setAttribute('aria-pressed', on); b.lastChild.textContent = k; b.lastChild.hidden = !k; } }
@@ -2477,25 +2642,31 @@ function plantUI() {
   $('pots').textContent = S.plants.some(p => p.g) ? 'Remove pots at the gazebo' : 'Add pots at the gazebo'; $('clear').disabled = !c; undoUI();
   /* big trees: anything about where they stand, and what holds them up, that needs a second look */
   const said = new Set(), big = placed.filter(p => PLANTS[p.t]?.big);
-  for (const p of big) {
-    const d = PLANTS[p.t], The = `The ${lower(p.t)}`, foot = inWay(standing(p, true)), over = inWay(standing(p)).filter(w => !foot.includes(w) && w !== KEPT[4]);
-    if (crownGap(p) < 0) said.add(`${The} runs into the gazebo roof. Keep its trunk ${Math.ceil(d.w / 2 + .5)} ft or more from the edge of the roof.`);
-    for (const w of foot) said.add(`${The} is in the way of ${w}.`); if ((d.clear || 0) < 6.5) for (const w of over) said.add(`${The} hangs low in front of ${w}.`);
-  }
+  for (const p of big) for (const w of worries(p)) said.add(w);
   if (big.length) said.add(big.some(p => PLANTS[p.t].w > 6) ? 'Big trees need weight, because nothing can be bolted to this concrete. A crown 10 ft wide needs roughly 700 to 900 lb at its foot in a 40 mph gust, and a 30 in planter full of gravel weighs about 600 lb. Ask the maker for its number.' : 'Tall, slim trees need weight too. A 12 ft one needs roughly 400 lb at its foot in a 40 mph gust, and a 24 in planter full of gravel weighs about 300 lb. Ask the maker for its number.');
   $('treenotes').innerHTML = [...said].map(t => `<li>${t}</li>`).join('');
 }
 /* items: how many, and anything about where they stand that needs a second look */
 function thingsUI() {
   if (!$('itembox').children.length) cards('itembox', THINGS, THINGKINDS); counts('itembox'); const own = placed.filter(p => THINGS[p.t]), n = own.length, said = new Set(); $('thingcount').textContent = n ? n === 1 ? '1 item in the yard' : `${n} items in the yard` : 'Nothing added yet';
-  for (const p of own) {
+  for (const p of own) for (const w of worries(p)) said.add(w);
+  $('cautions').innerHTML = [...said].map(t => `<li>${t}</li>`).join('');
+}
+/* what needs a second look about where one big tree or item stands */
+function worries(p) {
+  const out = [], said = { add: s => out.push(s) };
+  if (PLANTS[p.t]?.big) {
+    const d = PLANTS[p.t], The = `The ${lower(p.t)}`, foot = inWay(standing(p, true)), over = inWay(standing(p)).filter(w => !foot.includes(w) && w !== KEPT[4]);
+    if (crownGap(p) < 0) said.add(`${The} runs into the gazebo roof. Keep its trunk ${Math.ceil(d.w / 2 + .5)} ft or more from the edge of the roof.`);
+    for (const w of foot) said.add(`${The} is in the way of ${w}.`); if ((d.clear || 0) < 6.5) for (const w of over) said.add(`${The} hangs low in front of ${w}.`);
+  } else if (THINGS[p.t]) {
     const d = THINGS[p.t], q = standing(p, true), The = `The ${lower(p.t)}`, are = /s$/.test(d.name) ? 'are' : 'is', roof = Math.abs(p.x - S.gz.x) < halfX(S.gz) + q.a && Math.abs(p.z - S.gz.z) < halfZ(S.gz) + q.b;
     if (d.hot) { const [gap, what] = [[q.z - q.b, 'house'], [YARD.back - q.z - q.b, 'fence'], [q.x - q.a - YARD.left, 'fence'], [YARD.right(q.z) - q.x - q.a, 'fence']].sort((a, b) => a[0] - b[0])[0]; if (roof) said.add(`${The} ${are} under the gazebo roof. Keep heat and flames out in the open.`); else if (gap < 3) said.add(`${The} ${are} ${gap.toFixed(1)} ft from the ${what}. Leave at least 3 ft, and 10 ft if you can: vinyl warps in the heat.`); }
     else if (roof && d.h > GZ.clear) said.add(`${The} ${are} too tall for the gazebo.`);
     if (!d.flat) for (const w of inWay(q)) said.add(`${The} ${are} in the way of ${w}.`);
     if (p.t === 'hottub') said.add('A full hot tub weighs about 4,000 lb and usually needs a 240 V line. Have the slab and the wiring checked.');
   }
-  $('cautions').innerHTML = [...said].map(t => `<li>${t}</li>`).join('');
+  return out;
 }
 /* solar lights: how many, how far apart, and how much sun reaches them */
 function solarUI() {
@@ -2513,7 +2684,8 @@ function charge() {
   $('chargenote').textContent = `Most solar lights ask for 6 to 8 hours.${low ? ` The fence shades lights at its foot. Solar caps on top of the fence posts would get about ${Math.round(top)}.` : ''}`;
 }
 const TABS = ['gazebo', 'plants', 'lights', 'items', 'list'];
-function showTab(t) { tab = t; for (const k of TABS) { $(k).hidden = k !== t; const b = $('tab-' + k); b.setAttribute('aria-selected', k === t); b.tabIndex = k === t ? 0 : -1; } if (placing) pickUp(null); if (sel) select(null); if (t === 'list') listUI(); rulers(); invalidate(); }
+const tabsUI = () => { for (const k of TABS) { const b = $('tab-' + k); b.setAttribute('aria-selected', k === tab && !(onPhone() && sheet === 'closed')); b.tabIndex = k === tab ? 0 : -1; } };
+function showTab(t) { tab = app.dataset.tab = t; for (const k of TABS) $(k).hidden = k !== t; tabsUI(); $('sheetname').textContent = { gazebo: 'Where should it go?', lights: 'Lights', items: 'Items', list: 'Shopping list' }[t] ?? ''; if (placing) pickUp(null); if (sel) select(null); if (t === 'list') listUI(); rulers(); invalidate(); }
 function extrasUI() {
   seg('mode', 'mode', [['auto', 'At dusk'], ['on', 'On'], ['off', 'Off']], S.lights.mode); seg('curtains', 'curtain', [['tied', 'Tied back'], ['net', 'Netting'], ['closed', 'Drawn']], S.curtains); seg('seasons', 'season', [['winter', 'Winter'], ['spring', 'Spring, fall'], ['summer', 'Summer']], S.season);
   $('string').checked = S.lights.string; $('pend').checked = S.lights.pend; $('level').value = S.lights.level; for (const k of ['dining', 'lounge', 'cone']) $(k).checked = S.show[k]; $('ruler').checked = S.ruler;
@@ -2794,13 +2966,13 @@ $('hour').oninput = e => { play(false); clockFly = null; setHour(+e.target.value
 $('marks').onclick = e => { const b = e.target.closest('button'); if (b) goTo(+b.dataset.h); };
 $('play').onclick = () => play(!playing);
 $('seasons').onchange = e => { S.season = e.target.value; drawSky(); setHour(S.hour); charge(); };
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.id.slice(4)); };
+$('tabs').onclick = e => { const b = e.target.closest('button'), t = b?.id.slice(4), again = t === tab && sheet !== 'closed'; if (!b || again && just(slid)) return; showTab(t); if (onPhone()) setSheet(again ? 'closed' : t === 'list' && !onSide() ? 'full' : 'half'); };
 $('tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const t = TABS[(TABS.indexOf(tab) + d + 5) % 5]; showTab(t); $('tab-' + t).focus(); } };
 $('spots').onchange = e => { const s = SPOTS.find(s => s.id === e.target.value); sendGazebo(s, s.id); $('spot-' + s.id).focus(); };
 $('hand').onclick = () => { select({ kind: 'gazebo' }); if (innerWidth >= 960) canvas3.focus({ preventScroll: true }); }; $('turn').onclick = spin;
 $('ruler').onchange = e => { S.ruler = e.target.checked; rulers(); save(); invalidate(); };
 $('palette').onclick = $('itembox').onclick = $('addlamp').onclick = e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; if (e.detail === 0) { const p = freeSpot(t); if (p) select({ kind: 'plant', i: addPlant(p) }); else { select(null); tip(`No open spot is big enough for the ${lower(t)}. Move or remove something first`); } return; } pickUp(placing === t ? null : t); };
-$('tip').onclick = e => { if (e.target.closest('button')) placing ? pickUp(null) : select(null); };
+$('tip').onclick = e => { if (!e.target.closest('button')) return; const back = onPhone() && placing && !added; placing ? pickUp(null) : onPhone() ? tip() : select(null); if (back) setSheet('half'); };
 $('pill').onclick = e => { const a = e.target.closest('button')?.dataset.do; if (a) ({ turn: turnSel, copy: copySel, drop: dropSel, done: () => select(null) })[a](); };
 for (const b of document.querySelectorAll('.undo')) b.onclick = undo;
 $('solar').onchange = e => { S.solar.on = e.target.checked; if (placing) pickUp(null); select(null); plantsChanged(true); };
@@ -2824,12 +2996,89 @@ $('price').onchange = e => { S.price = e.target.value; save(); }; $('wish').onin
 $('reset').onclick = e => { const id = e.target.closest('button')?.id; if (id === 'reset-ask') { askReset(true); $('reset-no').focus(); } if (id === 'reset-no') askReset(false); if (id === 'reset-yes') { play(false); slide = clockFly = null; select(null); S = fresh(); past = []; askReset(false); refresh(); look('house'); save(); } };
 new ResizeObserver(drawSky).observe($('sky'));
 
+/* ---- phones ---------------------------------------------------------------------------------------------------------- */
+/* the sheet opens over the lower part of the yard: half way, so the yard stays in view, or all the way */
+function sizes() {
+  const H = app.clientHeight, head = document.querySelector('#panel header'), v = $('views'), bar = onSide() ? head.offsetWidth : head.offsetHeight; return { bar, top: v.offsetTop + v.offsetHeight + 8, half: Math.round(clamp(H * .36, 274, 340)), full: H - bar - v.offsetTop - 38 };
+}
+/* what is covered once everything has come to rest */
+function covered() { const { bar, top, half } = sizes(), up = sheet !== 'closed', sun = tab === 'lights'; return onSide() ? { t: top, r: bar + (up ? $('sheet').offsetWidth : 0), b: up && !sun ? 14 : 72, l: 0 } : { t: top, r: 0, b: bar + (up ? half + (sun ? 60 : 0) : 70), l: 0 }; }
+function arrange() { padFly = null; Object.assign(pad, covered()); placeSheet(); controls.cursor.set(-10.7, 0, 15.9); controls.maxTargetRadius = 38; if (view) look(view, true); }
+function reframe() { if (drag) return; if (calm) return arrange(); padFly = { t: 0, ms: 460, a: { ...pad }, b: covered() }; if (view) look(view, false, 460); invalidate(); }
+let sheetT = 0;
+function placeSheet(slow) {
+  const s = $('sheet'), { half, full } = sizes(), show = sheet === 'full' ? full : half; clearTimeout(sheetT); app.style.setProperty('--half', half + 'px'); if (onSide()) return s.removeAttribute('style');
+  s.style.height = full + 'px'; s.style.transform = sheet === 'closed' ? '' : `translateY(${full - show}px)`; const fit = () => { s.style.paddingBottom = full - show + 'px'; };       // the list ends where the sheet does
+  if (slow && show < full) sheetT = setTimeout(fit, 380); else fit();
+}
+function setSheet(to) {
+  if (onSide() && to === 'full') to = 'half'; if (to !== 'closed') { if (placing) pickUp(null); if (sel) select(null); phoneTip(); }
+  const shown = to !== sheet && to !== 'closed' && sheet !== 'closed' && firstCard(); if (to !== sheet) slid = performance.now(); sheet = app.dataset.sheet = to; unfold(false); placeSheet(true); tabsUI(); if (shown) keepCard(shown); showThumbs(); reframe();
+}
+const rest = () => { unfold(false); if (sheet !== 'closed') setSheet('closed'); };
+/* cards stand in one row when the sheet is half open and in a grid when it is full. The one in front stays in front */
+const rack = () => [...$(tab).querySelectorAll('.palette')].find(e => e.offsetParent);
+function firstCard() { const r = rack(), R = (sheet === 'full' ? $(tab) : r)?.getBoundingClientRect(); return r && [...r.children].find(c => { const b = c.getBoundingClientRect(); return b.width && (sheet === 'full' ? b.bottom > R.top + 50 : b.right > R.left + 50); }); }
+function keepCard(c) { const r = rack(), b = c.getBoundingClientRect(); if (sheet === 'full') { if (c !== [...r.children].find(c => !c.hidden)) $(tab).scrollTop += b.top - $(tab).getBoundingClientRect().top - 8; } else { $(tab).scrollTop = 0; r.scrollLeft += b.left - r.getBoundingClientRect().left - 16; } }
+/* whatever is selected or being placed takes the place of the tabs */
+function dock() { if (!onPhone()) return; const mode = sel ? 'pick' : placing ? 'place' : ''; if (mode !== (app.dataset.mode ?? '')) { app.dataset.mode = mode; docked = performance.now(); } if (sel || placing) rest(); }
+/* the second tap of a double tap must not land on what has just come up under the finger */
+let docked = -1e9, slid = -1e9, planted = -1e9; const just = t => onPhone() && performance.now() - t < 400;
+for (const k of ['pointerdown', 'click']) app.addEventListener(k, e => { if (just(docked) && e.target !== canvas3) { e.stopPropagation(); e.preventDefault(); } }, true);
+/* the bar with the buttons must not hide what it belongs to, and a copy may land outside the screen, so the view slides until it shows */
+let seeT = 0;
+function see() { clearTimeout(seeT); if (onPhone() && sel?.kind === 'plant') seeT = setTimeout(slideTo, calm ? 0 : fly || padFly ? 520 : 60); }
+function slideTo() {
+  const o = sel?.kind === 'plant' && placed[sel.i], p = $('pill'), c = camera.position; if (!o || drag || down || !onPhone() || c.y < 8) return;
+  const W = stage.clientWidth, H = stage.clientHeight, y = (o.y || 0) + ITEMS[o.t].h * .4, at = V3(o.x, y, o.z), s = at.clone().project(camera), u = (s.x + 1) / 2 * W, v = (1 - s.y) / 2 * H;
+  const R = clamp(12 + Math.max(...box(o), y) * H / 2 / c.distanceTo(at) / Math.tan(degToRad(camera.fov / 2)), 26, W * .3), X = clamp(u, R, W - pad.r - R), Y = clamp(v, pad.t + R * .7, p.offsetTop - R); // R is about half its size on the screen
+  if (s.z > 1 || Math.abs(X - u) < R * .6 && Math.abs(Y - v) < R * .6) return;
+  caster.setFromCamera(ndc.set(X / W * 2 - 1, 1 - Y / H * 2), camera); const r = caster.ray, k = (y - r.origin.y) / r.direction.y; if (!(k > 0)) return;
+  const by = at.sub(r.at(k, V3())).setY(0).clampLength(0, 40); loose(); if (calm) { c.add(by); controls.target.add(by); } else fly = { t: 0, ms: 420, p0: c.clone(), p1: c.clone().add(by), t0: controls.target.clone(), t1: controls.target.clone().add(by), f0: camera.userData.fov, f1: camera.userData.fov, lift: 0 }; invalidate();
+}
+const unfold = on => { $('time').classList.toggle('open', on); $('more').setAttribute('aria-expanded', on); };
+let tipT = 0;
+function phoneTip(say) {
+  const t = $('tip'), [text, button] = t.children, msg = say ?? (!placing ? '' : added ? 'Added. Tap again for another one' : `Tap the ${PLANTS[placing]?.wall ? 'fence' : 'yard'} where the ${lower(placing)} should go`); clearTimeout(tipT); t.hidden = !msg; if (!msg) return;
+  text.textContent = msg; if (placing) { text.insertAdjacentHTML('afterbegin', `<img data-thumb="${placing}" alt="">`); showThumbs(); } else tipT = setTimeout(phoneTip, 8000); button.textContent = !placing ? 'OK' : added ? 'Done' : 'Cancel';
+}
+/* the sheet follows a finger on its top edge, or one that pulls down when its list is at the top */
+let hold = null, press = null, pull = null;
+function grab(y) { const z = sizes(), s = $('sheet'); hold = { ...z, y, from: sheet === 'full' ? z.full : z.half, h: 0, v: 0, at: y, when: performance.now() }; hold.h = hold.from; clearTimeout(sheetT); padFly = null; s.classList.add('held'); s.style.paddingBottom = 0; }
+function haul(y) { const k = hold, now = performance.now(); if (now > k.when) k.v = lerp(k.v, (k.at - y) / (now - k.when), .5); k.at = y; k.when = now; k.h = clamp(k.from + k.y - y, 0, k.full); $('sheet').style.transform = `translateY(${k.full - k.h}px)`; pad.b = k.bar + lerp(70, k.half + (tab === 'lights' ? 60 : 0), Math.min(1, k.h / k.half)); lens(); invalidate(); }
+function letGo() { const { h, v, when, half, full } = hold, to = h + (performance.now() - when > 90 ? 0 : v * 240), stops = { closed: 0, half, full }; hold = null; if (tab === 'list') delete stops.half; $('sheet').classList.remove('held'); void $('sheet').offsetHeight; setSheet(Object.keys(stops).sort((a, b) => Math.abs(stops[a] - to) - Math.abs(stops[b] - to))[0]); }
+$('grip').onpointerdown = e => { press = onPhone() && !onSide() && !e.button && e.isPrimary ? e.clientY : null; };
+$('grip').onpointermove = e => { if (press === null || !e.isPrimary) return; if (!hold && Math.abs(e.clientY - press) > 5) { $('grip').setPointerCapture(e.pointerId); grab(press); } if (hold) haul(e.clientY); };
+$('grip').onpointerup = $('grip').onpointercancel = e => { if (hold) letGo(); else if (press !== null && e.type === 'pointerup' && !just(slid) && !e.target.closest('button,label')) setSheet(tab === 'list' ? 'closed' : sheet === 'full' ? 'half' : 'full'); press = null; };
+$('sheet').addEventListener('touchstart', e => { const f = e.touches[0]; pull = onPhone() && !onSide() && e.touches.length === 1 && !e.target.closest('#grip,textarea,[type=range]') ? { x: f.clientX, y: f.clientY, on: null } : null; }, { passive: true });
+$('sheet').addEventListener('touchmove', e => {
+  if (!pull) return; const { clientX: x, clientY: y } = e.touches[0], dx = x - pull.x, dy = y - pull.y;
+  if (pull.on === null) { if (Math.hypot(dx, dy) < 6) return; pull.on = dy > Math.abs(dx) && $(tab).scrollTop <= 0; if (pull.on) grab(pull.y); }
+  if (pull.on && e.cancelable) e.preventDefault(); if (pull.on) haul(y);
+}, { passive: false });
+for (const k of ['touchend', 'touchcancel']) $('sheet').addEventListener(k, () => { if (pull?.on && hold) letGo(); pull = null; });
+$('shut').onclick = rest; stage.addEventListener('click', e => { if (e.target === stage) rest(); });
+$('part').onchange = e => { $('plants').dataset.part = e.target.value; $('plants').scrollTop = 0; showThumbs(); }; $('plants').dataset.part = 'whole';
+$('night').onclick = () => goTo(marksFor(S.season).list[day.dark > .5 ? 0 : 3][1]);
+$('more').onclick = () => unfold(!$('time').classList.contains('open'));
+/* the whole sky is the slider on a phone, because its hidden handle would be hard to hit */
+let scrub = false; const sunTo = e => { const r = $('sky').getBoundingClientRect(); if (playing) play(false); clockFly = null; setHour(T0 + (T1 - T0) * clamp((e.clientX - r.left - 14) / (r.width - 28), 0, 1), true); };
+$('sky').onpointerdown = e => { if (!onPhone() || e.button) return; scrub = true; $('sky').setPointerCapture(e.pointerId); sunTo(e); }; $('sky').onpointermove = e => { if (scrub) sunTo(e); }; $('sky').onpointerup = $('sky').onpointercancel = () => { if (scrub) { scrub = false; setHour(S.hour); } };
+$('wish').addEventListener('blur', () => { if (onPhone()) scrollTo(0, 0); });       // the keyboard can leave the page pushed up
+/* turning the phone, or resizing a window past the point where the layout changes */
+function switchLayout() {
+  sheet = 'closed'; padFly = fly = null; unfold(false); $('sheet').removeAttribute('style'); if (onPhone()) app.dataset.sheet = 'closed'; else { delete app.dataset.sheet; delete app.dataset.mode; camera.clearViewOffset(); Object.assign(pad, { t: 0, r: 0, b: 0, l: 0 }); controls.maxTargetRadius = Infinity; controls.cursor.set(0, 0, 0); }
+  tabsUI(); select(sel); if (!sel) tip(); resize(); if (view) look(view, true); drawSky();
+}
+addEventListener('layout', switchLayout);
+
 /* ---- go ------------------------------------------------------------------------------------------------------------ */
 const hot = window.claude?.hot; hot?.snapshot?.(() => S);
 try { adopt(JSON.parse(localStorage.getItem(KEY))); } catch { }
-askReset(false); refresh(); showTab('gazebo'); look('house', true); ro.observe(stage); portraits();
+if (onPhone()) app.dataset.sheet = 'closed'; askReset(false); refresh(); showTab('gazebo'); if (onPhone()) arrange(); look('house', true); ro.observe(stage); portraits();
 hot?.ready?.(d => { if (d?.v) { adopt(d); refresh(); } });
 requestAnimationFrame(() => { clearTimeout(window.stuck); $('load').remove(); });
+if (onPhone()) try { if (!localStorage.getItem(KEY + '-hint')) setTimeout(() => { if (!sel && !placing && sheet === 'closed') tip('Drag to look around, pinch to zoom. Tap anything to move it.'); localStorage.setItem(KEY + '-hint', 1); }, 1200); } catch { }
 </script>
 </body>
 </html>
